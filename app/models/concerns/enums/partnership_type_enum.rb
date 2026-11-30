@@ -19,6 +19,14 @@ module PartnershipTypeEnum
     enum :partnership_type, PARTNERSHIP_TYPES
   end
 
+  # Types are rendered in the order they appear on the form, so the copy does
+  # not depend on the order the rows happen to come back from the database.
+  def self.ordered(values)
+    Array(values).sort_by do |value|
+      PARTNERSHIP_TYPES.keys.index(value.to_sym) || PARTNERSHIP_TYPES.size
+    end
+  end
+
   def self.label_for(value)
     return if value.blank?
 
