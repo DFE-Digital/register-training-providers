@@ -187,8 +187,13 @@ private
 
   def select_partner(name)
     if page.has_css?(".autocomplete__input", visible: true)
-      find(".autocomplete__input").fill_in(with: name)
-      find(".autocomplete__option", text: name).click
+      # Selecting with the keyboard avoids clicking an option node that the
+      # autocomplete replaces while it filters, which Chrome reports as
+      # "Node with given id does not belong to the document".
+      input = find(".autocomplete__input")
+      input.set(name)
+      page.has_css?(".autocomplete__option", text: name)
+      input.send_keys(:down, :enter)
     else
       find("select[name='find_partner[partner_id]']", visible: :all)
         .find("option", text: name, visible: :all)
