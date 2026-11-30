@@ -119,6 +119,15 @@ RSpec.describe "Provider partnership edit journey", type: :request do
     end
   end
 
+  describe "a deep link into a later step with a fresh session" do
+    it "seeds the journey and renders the requested step" do
+      get step_path("end-date-question", seed: "true")
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Does the partnership have an end date?")
+    end
+  end
+
   describe "PATCH the dates step" do
     before { get root_path }
 
