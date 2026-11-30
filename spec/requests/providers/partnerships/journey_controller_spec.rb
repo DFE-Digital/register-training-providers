@@ -411,7 +411,8 @@ RSpec.describe "Provider partnership add journey", type: :request do
     it "ignores repeated type values instead of building duplicate children" do
       choose_partner
       submit_types(["recruitment", "recruitment"])
-      submit_dates
+      submit_start_date
+      submit_end_date_question
       submit_academic_years
 
       expect { post step_path("check-your-answers") }.to change(Partnership, :count).by(1)
