@@ -66,7 +66,7 @@ module Partnerships
     end
 
     def selected_partnership_types
-      Array(wizard_state[:partnership_types]).compact_blank
+      Array(wizard_state[:partnership_types]).compact_blank.uniq
     end
 
   private
