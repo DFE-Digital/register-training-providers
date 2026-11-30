@@ -44,7 +44,11 @@ module Providers
           redirect_to(step_path(:find_partner))
         else
           flash[:alert] = I18n.t("flash_message.alert.check.partnership.types_unavailable")
-          redirect_to(step_path(:types))
+
+          # The types step is invalid when the chosen partner is no longer
+          # eligible, so sending the user back there would loop. Return them to
+          # the partner question instead.
+          redirect_to(step_path(wizard.current_step_name == :types ? :find_partner : :types))
         end
 
         false
