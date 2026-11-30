@@ -25,14 +25,21 @@ RSpec.describe "Provider partnership edit journey", type: :request do
     provider_edit_partnership_step_path(provider_id: provider.id, partnership_id: partnership.id)
   end
 
-  def submit_dates(day: "1", month: "9", year: "2024", **)
-    patch step_path("dates", **), params: {
-      dates: {
-        "start_date(3i)" => day,
-        "start_date(2i)" => month,
-        "start_date(1i)" => year
-      }
+  def submit_dates(day: "1", month: "9", year: "2024",
+                   end_day: nil, end_month: nil, end_year: nil, **)
+    attributes = {
+      "start_date(3i)" => day,
+      "start_date(2i)" => month,
+      "start_date(1i)" => year
     }
+
+    if end_day
+      attributes["end_date(3i)"] = end_day
+      attributes["end_date(2i)"] = end_month
+      attributes["end_date(1i)"] = end_year
+    end
+
+    patch step_path("dates", **), params: { dates: attributes }
   end
 
   def submit_academic_years(ids = [academic_year.id], **)
