@@ -120,4 +120,19 @@ RSpec.describe "Provider partnership type change confirmation", type: :request d
       .to include("Are you sure you want to remove the training and delivery and student fee management types?")
     expect(response.body).to include("Ending these partnership types will be today")
   end
+
+  it "names removed types in form order whatever order the rows come back in" do
+    # The association has no ORDER BY, so recreate the rows in the opposite
+    # order to the form to make the database return them that way.
+    partnership.partnership_types.find_by(partnership_type: PartnershipTypeEnum::TRAINING_AND_DELIVERY).discard
+    partnership.partnership_types.create!(partnership_type: PartnershipTypeEnum::STUDENT_FEE_MANAGEMENT)
+    partnership.partnership_types.create!(partnership_type: PartnershipTypeEnum::TRAINING_AND_DELIVERY)
+
+    get step_path("types")
+    patch step_path("types"), params: { types: { partnership_types: [PartnershipTypeEnum::RECRUITMENT] } }
+    follow_redirect!
+
+    expect(response.body)
+      .to include("Are you sure you want to remove the training and delivery and student fee management types?")
+  end
 end

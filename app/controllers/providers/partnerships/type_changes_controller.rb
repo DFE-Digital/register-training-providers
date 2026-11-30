@@ -26,11 +26,11 @@ module Providers
       end
 
       def selected_types
-        wizard.selected_partnership_types.map(&:to_s)
+        PartnershipTypeEnum.ordered(wizard.selected_partnership_types.map(&:to_s))
       end
 
       def kept_types
-        partnership.partnership_types.kept.map(&:partnership_type)
+        PartnershipTypeEnum.ordered(partnership.partnership_types.kept.map(&:partnership_type))
       end
 
       def removed_types
