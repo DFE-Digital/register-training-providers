@@ -30,7 +30,10 @@ Capybara.register_driver :headless_chrome do |app|
   options.add_argument("--window-size=1400,1600")
   options.binary = ENV["CHROME_BIN"] if ENV["CHROME_BIN"].present?
 
-  Capybara::Selenium::Driver.new(app, browser: :chrome, options: options)
+  # Chrome 158 errors with "Node with given id does not belong to the document"
+  # when Capybara checks visibility with its injected isDisplayed atom, because
+  # the atom caches node ids. Native displayed uses the driver endpoint instead.
+  Capybara::Selenium::Driver.new(app, browser: :chrome, options: options, native_displayed: true)
 end
 
 Capybara.javascript_driver = :headless_chrome
