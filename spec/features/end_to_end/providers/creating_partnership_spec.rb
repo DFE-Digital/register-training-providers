@@ -186,13 +186,14 @@ RSpec.describe "Creating partnership", type: :feature do
 private
 
   def select_partner(name)
-    if page.has_css?(".autocomplete__input", visible: true)
-      # Selecting with the keyboard avoids clicking an option node that the
-      # autocomplete replaces while it filters, which Chrome reports as
-      # "Node with given id does not belong to the document".
-      input = find(".autocomplete__input")
+    if page.has_css?(".autocomplete__input", visible: :all)
+      # The autocomplete replaces its menu as it filters, so querying
+      # visibility on those nodes races with the replacement and Chrome
+      # reports "Node with given id does not belong to the document".
+      # Ignore visibility for the lookups and select with the keyboard.
+      input = find(".autocomplete__input", visible: :all)
       input.set(name)
-      page.has_css?(".autocomplete__option", text: name)
+      page.has_css?(".autocomplete__option", text: name, visible: :all)
       input.send_keys(:down, :enter)
     else
       find("select[name='find_partner[partner_id]']", visible: :all)
