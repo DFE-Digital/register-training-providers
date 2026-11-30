@@ -304,6 +304,29 @@ RSpec.describe "Provider partnership add journey", type: :request do
       expect(response).to redirect_to(step_path("find-partner"))
     end
 
+    it "ignores repeated type values instead of building duplicate children" do
+      choose_partner
+      submit_types(["recruitment", "recruitment"])
+      submit_dates
+      submit_academic_years
+
+      expect { post step_path("check-your-answers") }.to change(Partnership, :count).by(1)
+
+      partnership = Partnership.last
+      expect(partnership.partnership_types.kept.map(&:partnership_type))
+        .to eq([PartnershipTypeEnum::RECRUITMENT])
+    end
+
+    it "returns to the partner question when the chosen partner is no longer eligible" do
+      choose_partner
+      submit_types
+      partner.update!(archived_at: Time.zone.now)
+
+      get step_path("types")
+
+      expect(response).to redirect_to(step_path("find-partner"))
+    end
+
     it "sends the user back to the types step if a selected type becomes unavailable" do
       create(:partnership, accredited_provider: accredited_provider, provider: partner)
 
