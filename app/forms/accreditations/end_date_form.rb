@@ -6,9 +6,10 @@ module Accreditations
     include GovukDateValidation
     include GovukDateComponents
 
+    attribute :start_date, :date
     has_date_components :end_date
 
-    validates :end_date, presence: true
+    validates_govuk_date :end_date, required: true, same_or_after: :start_date, human_name: "accreditation end date"
 
     def self.model_name
       ActiveModel::Name.new(self, nil, "Accreditation")
