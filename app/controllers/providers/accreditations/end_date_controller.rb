@@ -11,7 +11,7 @@ module Providers
         @provider = provider
         @form = ::Accreditations::EndDateForm.new(start_date: accreditation_data[:start_date])
 
-        authorize provider, :update?
+        authorize provider, :manage_accreditations?
       end
 
       def create
@@ -19,7 +19,7 @@ module Providers
         @form = ::Accreditations::EndDateForm.new(
           accreditation_form_params.merge(start_date: accreditation_data&.[](:start_date))
         )
-        authorize provider, :update?
+        authorize provider, :manage_accreditations?
 
         if @form.valid?
           accreditation_session.add_attributes(@form.attributes)

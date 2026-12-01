@@ -10,12 +10,12 @@ module Providers
         accreditation_session.load_accreditation
         @form = ::Accreditations::EndDateRequiredForm.new
         @provider = provider
-        authorize provider, :update?
+        authorize provider, :manage_accreditations?
       end
 
       def create
         @form = ::Accreditations::EndDateRequiredForm.new(accreditation_form_params)
-        authorize provider, :update?
+        authorize provider, :manage_accreditations?
 
         if @form.valid?
           if @form.end_date_required?

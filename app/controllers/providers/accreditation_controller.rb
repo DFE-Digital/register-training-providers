@@ -51,7 +51,7 @@ class Providers::AccreditationController < CheckController
     authorize @form unless setup_context?
 
     if @form.valid?
-      if params[:goto] == "confirm" || setup_context?
+      if params[:goto] == "confirm"
         accreditation_session.add_attributes(@form.attributes)
       else
         provider_session.store_accreditation(@form.attributes)
