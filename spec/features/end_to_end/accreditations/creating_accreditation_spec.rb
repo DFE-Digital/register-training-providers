@@ -30,6 +30,30 @@ RSpec.describe "Creating accreditation", type: :feature do
   context "with valid data" do
     let(:provider) { create(:provider, :hei_without_accreditation) }
 
+    scenario "Market Regulation user creates accreditation for an unaccredited provider" do
+      given_i_am_authenticated(user: create(:user, :mr))
+
+      visit provider_accreditations_path(provider)
+      click_link "Add accreditation"
+
+      fill_in "What is the accreditation number?", with: "1234"
+      click_button "Continue"
+
+      within_fieldset("When does the accreditation start?") do
+        fill_in "Day", with: "1"
+        fill_in "Month", with: "1"
+        fill_in "Year", with: Date.current.year.to_s
+      end
+
+      click_button "Continue"
+      choose "No"
+      click_button "Continue"
+      click_button "Save accreditation"
+
+      expect(page).to have_content("Accreditation added")
+      expect(provider.reload.accreditation_status).to eq("accredited")
+    end
+
     scenario "HEI provider creates accreditation" do
       visit provider_accreditations_path(provider)
 

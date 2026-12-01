@@ -14,13 +14,13 @@ module Accreditations
       @form = Accreditations::StartDateForm.new(start_date: accreditation_data[:start_date])
       @form.provider_id = provider.id
 
-      authorize provider, :update?
+      authorize provider, :manage_accreditations?
     end
 
     def create
       @form = Accreditations::StartDateForm.new(accreditation_form_params)
       @form.provider_id = provider.id
-      authorize provider, :update?
+      authorize provider, :manage_accreditations?
 
       if @form.valid?
         accreditation_session.add_attributes(@form.attributes)
