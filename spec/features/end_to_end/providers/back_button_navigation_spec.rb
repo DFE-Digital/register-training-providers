@@ -321,7 +321,7 @@ RSpec.feature "Provider Creation - Back Button Navigation" do
       then_i_should_be_on_the_check_page
 
       click_on("Change accredited provider number")
-      fill_in "What is the accreditation number?", with: "9876"
+      fill_in "What is the accreditation number?", with: "5867"
       when_i_click_on("Continue")
       expect(page).to have_current_path("/providers/new/accreditations/start_date?goto=confirm")
       expect(find_field("accreditation_start_date_3i").value).to eq("1")

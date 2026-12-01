@@ -14,6 +14,10 @@ module Accreditations
       ActiveModel::Name.new(self, nil, "Accreditation")
     end
 
+    def self.i18n_scope
+      :activerecord
+    end
+
     def provider
       return Provider.new if provider_id.blank?
 

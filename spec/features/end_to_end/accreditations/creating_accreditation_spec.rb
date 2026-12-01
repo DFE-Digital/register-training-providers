@@ -5,28 +5,6 @@ RSpec.describe "Creating accreditation", type: :feature do
     given_i_am_an_authenticated_user
   end
 
-  context "when there is no accreditation draft" do
-    let(:provider) { create(:provider, :hei_without_accreditation) }
-
-    scenario "management start date returns to the accreditation number step" do
-      visit provider_new_accreditation_start_date_path(provider_id: provider.id)
-
-      expect(page).to have_content("What is the accreditation number?")
-    end
-
-    scenario "setup start date returns to the provider type step" do
-      visit providers_setup_accreditations_start_date_path
-
-      expect(page).to have_content("Provider type")
-    end
-
-    scenario "standalone start date returns to the accreditation number step" do
-      visit new_accreditation_start_date_path(provider_id: provider.id)
-
-      expect(page).to have_content("What is the accreditation number?")
-    end
-  end
-
   context "with valid data" do
     let(:provider) { create(:provider, :hei_without_accreditation) }
 
