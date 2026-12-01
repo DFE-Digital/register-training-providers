@@ -35,7 +35,8 @@ class Providers::AccreditationController < CheckController
     @form.provider_id = provider.id
     @form.provider_type = provider.provider_type
 
-    authorize @form
+    authorize provider, :create? if setup_context?
+    authorize @form unless setup_context?
 
     render :new
   end
@@ -46,7 +47,8 @@ class Providers::AccreditationController < CheckController
     @form.provider_id = provider&.id
     @form.provider_type = provider&.provider_type
 
-    authorize @form
+    authorize provider, :create? if setup_context?
+    authorize @form unless setup_context?
 
     if @form.valid?
       provider_session.store_accreditation(@form.attributes)
