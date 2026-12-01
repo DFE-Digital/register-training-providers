@@ -84,7 +84,7 @@ module PartnershipHelper
                 value: { text: govuk_tag(text: tag_details[:text], colour: tag_details[:colour]) } }
     end
 
-    years_row = academic_years_row(partnership.academic_years, false, false)
+    years_row = academic_years_row(partnership.academic_years.order(:duration), false, false)
     if change_paths[:academic_years].present?
       years_row[:actions] = [{ href: change_paths[:academic_years], visually_hidden_text: "academic years" }]
     end
