@@ -211,7 +211,7 @@ RSpec.describe "Editing partnership", type: :feature do
       click_button "Continue"
 
       expect(page).to have_content("Error")
-      expect(page).to have_content("Select academic year")
+      expect(page).to have_content("Select at least one academic year")
     end
   end
 
