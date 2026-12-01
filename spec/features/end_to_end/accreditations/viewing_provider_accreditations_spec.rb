@@ -34,15 +34,25 @@ RSpec.describe "Viewing provider accreditations", type: :feature do
       expect(page).to have_content("Accreditations")
 
       within first(".govuk-summary-card") do
-        expect(page).to have_content("Accreditation #{expired_accreditation.number}")
-        expect(page).to have_content(expired_accreditation.start_date.to_fs(:govuk))
-        expect(page).to have_content(expired_accreditation.end_date.to_fs(:govuk))
+        expect(page).not_to have_content("Accreditation #{expired_accreditation.number}")
+        expect(page).not_to have_content(expired_accreditation.start_date.to_fs(:govuk))
+        expect(page).not_to have_content(expired_accreditation.end_date.to_fs(:govuk))
       end
 
-      within all(".govuk-summary-card")[1] do
+      within first(".govuk-summary-card") do
         expect(page).to have_content("Accreditation #{current_accreditation.number}")
         expect(page).to have_content(current_accreditation.start_date.to_fs(:govuk))
         expect(page).to have_content(current_accreditation.end_date.to_fs(:govuk))
+      end
+
+      click_link "Historic accreditations"
+
+      expect(page).to have_content("Historic accreditations")
+
+      within first(".govuk-summary-card") do
+        expect(page).to have_content("Accreditation #{expired_accreditation.number}")
+        expect(page).to have_content(expired_accreditation.start_date.to_fs(:govuk))
+        expect(page).to have_content(expired_accreditation.end_date.to_fs(:govuk))
       end
     end
 

@@ -16,6 +16,7 @@ RSpec.feature "Role-based provider UI" do
 
     visit provider_accreditations_path(provider)
     expect(page).not_to have_link("Add accreditation")
+    expect(page).to have_link("Historic accreditations")
 
     visit provider_partnerships_path(provider)
     expect(page).not_to have_link("Add partnership")
@@ -40,6 +41,7 @@ RSpec.feature "Role-based provider UI" do
 
     visit provider_accreditations_path(provider)
     expect(page).not_to have_link("Add accreditation")
+    expect(page).to have_link("Historic accreditations")
 
     visit provider_partnerships_path(provider)
     expect(page).not_to have_link("Add partnership")
