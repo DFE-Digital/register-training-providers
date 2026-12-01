@@ -6,14 +6,9 @@ module Providers
       def new
         authorize partnership
 
-        # A deep link from the partnership page seeds before the path is
-        # checked, or the answer it points at looks missing and the user is
-        # sent back to the start. Every other entry point keeps the original
-        # order: check the path, then seed.
-        seed_state if wizard.state_store.read.blank? && params[:seed].present?
-        return redirect_to(first_step_path) unless wizard.valid_path_to_current_step?
-
         seed_state if wizard.state_store.read.blank?
+
+        return redirect_to(first_step_path) unless wizard.valid_path_to_current_step?
 
         prepare_step
         render template_for_step
