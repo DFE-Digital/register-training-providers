@@ -14,6 +14,13 @@ module Providers
         render template_for_step
       end
 
+      def cancel
+        authorize partnership, :update?
+
+        wizard.clear_state
+        redirect_to provider_partnerships_path(provider)
+      end
+
       def update
         authorize partnership
 
@@ -58,7 +65,7 @@ module Providers
         @form_url = wizard.current_step_path(return_to_review: params[:return_to_review])
         @form_method = :patch
         @back_path = wizard.previous_step_path(fallback: provider_partnerships_path(provider))
-        @cancel_path = provider_partnerships_path(provider)
+        @cancel_path = provider_cancel_edit_partnership_path(partnership, provider_id: provider.id)
         @page_caption = provider.operating_name.to_s
         @page_subtitle = provider.operating_name.to_s
         @page_title = page_title_for_step
