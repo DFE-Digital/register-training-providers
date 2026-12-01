@@ -26,6 +26,10 @@ private
     journey_context == :imported_data
   end
 
+  def journey_params
+    params[:goto] == "confirm" ? { goto: "confirm" } : {}
+  end
+
   def accreditation_session
     context = journey_context
     @accreditation_session ||= AccreditationJourney::SessionManager.new(session, context:)

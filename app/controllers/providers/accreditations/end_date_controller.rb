@@ -36,7 +36,7 @@ module Providers
 
       def form_url
         if setup_context?
-          providers_setup_accreditations_end_date_path
+          providers_setup_accreditations_end_date_path(**journey_params)
         else
           provider_new_accreditation_end_date_path
         end

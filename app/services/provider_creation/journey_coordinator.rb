@@ -16,7 +16,7 @@ module ProviderCreation
     def next_path
       # If we're in a change flow (from check page with goto=confirm),
       # redirect back to check page after successful submission
-      if @from_check && [:onboarding, :first_become_active, :type, :details, :accreditation].include?(@current_step)
+      if @from_check && [:onboarding, :first_become_active, :type, :details, :end_date].include?(@current_step)
         return new_provider_confirm_path
       end
 
@@ -37,11 +37,11 @@ module ProviderCreation
           providers_setup_addresses_address_path
         end
       when :accreditation
-        providers_setup_accreditations_start_date_path
+        providers_setup_accreditations_start_date_path(**journey_params)
       when :start_date
-        providers_setup_accreditations_end_date_required_path
+        providers_setup_accreditations_end_date_required_path(**journey_params)
       when :end_date_required
-        providers_setup_accreditations_end_date_path
+        providers_setup_accreditations_end_date_path(**journey_params)
       when :end_date
         providers_setup_addresses_find_path
       when :address, :address_find, :address_select, :address_manual_entry
@@ -113,6 +113,10 @@ module ProviderCreation
     end
 
   private
+
+    def journey_params
+      @from_check ? { goto: "confirm" } : {}
+    end
 
     def load_provider
       @provider || @session_manager.load_provider

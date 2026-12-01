@@ -68,7 +68,7 @@ private
 
   def form_url
     if setup_context?
-      providers_setup_accreditations_path
+      providers_setup_accreditations_path(**journey_params)
     else
       provider_new_accreditation_path
     end
