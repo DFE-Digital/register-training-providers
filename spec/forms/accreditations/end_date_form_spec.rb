@@ -5,7 +5,7 @@ RSpec.describe Accreditations::EndDateForm, type: :model do
 
   it "is valid when the end date is the same as or after the start date" do
     form = described_class.new(
-      start_date:,
+      start_date: start_date,
       end_date_day: 1,
       end_date_month: 1,
       end_date_year: 2026
@@ -16,7 +16,7 @@ RSpec.describe Accreditations::EndDateForm, type: :model do
 
   it "rejects an end date before the start date" do
     form = described_class.new(
-      start_date:,
+      start_date: start_date,
       end_date_day: 31,
       end_date_month: 12,
       end_date_year: 2025
@@ -28,7 +28,7 @@ RSpec.describe Accreditations::EndDateForm, type: :model do
 
   it "rejects an invalid end date" do
     form = described_class.new(
-      start_date:,
+      start_date: start_date,
       end_date_day: 31,
       end_date_month: 2,
       end_date_year: 2026

@@ -8,7 +8,8 @@ module Accreditations
     def new
       accreditation_data = accreditation_session.load_accreditation
       @provider = provider
-      @form = Accreditations::EndDateForm.new((accreditation_data || {}).slice(:start_date, :end_date, :end_date_day, :end_date_month, :end_date_year))
+      @form = Accreditations::EndDateForm.new((accreditation_data || {}).slice(:start_date, :end_date, :end_date_day,
+                                                                               :end_date_month, :end_date_year))
 
       authorize provider, :manage_accreditations?
     end

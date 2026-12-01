@@ -20,7 +20,10 @@ module Providers
           if @form.end_date_required?
             redirect_to success_path
           else
-            accreditation_session.add_attributes({ "end_date" => nil, "end_date_day" => nil, "end_date_month" => nil, "end_date_year" => nil })
+            accreditation_session.add_attributes({ "end_date" => nil,
+                                                   "end_date_day" => nil,
+                                                   "end_date_month" => nil,
+                                                   "end_date_year" => nil })
             redirect_to skip_path
           end
         else
