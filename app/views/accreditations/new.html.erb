@@ -1,7 +1,7 @@
 <%= render "form",
            page_title: "Add accreditation - #{@provider.operating_name}",
            caption: "Add accreditation - #{@provider.operating_name}",
-           form_url: accreditations_path(provider_id: @provider.id),
+           form_url: accreditations_path(provider_id: @provider.id, goto: params[:goto]),
            form_method: :post,
            back_path: provider_accreditations_path(@provider),
            cancel_path: cancel_path,
