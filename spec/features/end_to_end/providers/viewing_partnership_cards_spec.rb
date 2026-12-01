@@ -27,6 +27,16 @@ RSpec.describe "Viewing partnership cards", type: :feature do
     end
   end
 
+  scenario "lists the partnership's academic years oldest first" do
+    earlier = create(:academic_year, academic_year: 2024)
+    later = create(:academic_year, academic_year: 2025)
+    partnership.academic_years = [later, earlier]
+
+    visit provider_partnerships_path(provider)
+
+    expect(page.body.index("2024 to 2025")).to be < page.body.index("2025 to 2026")
+  end
+
   scenario "shows an ended partnership" do
     partnership.update!(duration: Date.new(2024, 9, 1)...Date.new(2026, 7, 31))
 
