@@ -9,7 +9,7 @@ module Accreditations
     attribute :provider_id, :string
     has_date_components :start_date
 
-    validates :start_date, presence: true
+    validates_govuk_date :start_date, required: true, human_name: "accreditation start date"
 
     def self.from_start_date(start_date)
       form = new
