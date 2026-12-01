@@ -51,7 +51,11 @@ class Providers::AccreditationController < CheckController
     authorize @form unless setup_context?
 
     if @form.valid?
-      provider_session.store_accreditation(@form.attributes)
+      if params[:goto] == "confirm"
+        accreditation_session.add_attributes(@form.attributes)
+      else
+        provider_session.store_accreditation(@form.attributes)
+      end
 
       redirect_to journey_coordinator(:accreditation, provider).next_path
     else

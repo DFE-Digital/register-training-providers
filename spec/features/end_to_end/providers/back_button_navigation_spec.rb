@@ -324,6 +324,9 @@ RSpec.feature "Provider Creation - Back Button Navigation" do
       fill_in "What is the accreditation number?", with: "9876"
       when_i_click_on("Continue")
       expect(page).to have_current_path("/providers/new/accreditations/start_date?goto=confirm")
+      expect(find_field("accreditation_start_date_3i").value).to eq("1")
+      expect(find_field("accreditation_start_date_2i").value).to eq("1")
+      expect(find_field("accreditation_start_date_1i").value).to eq(Date.current.year.to_s)
 
       fill_in "accreditation_start_date_3i", with: "1"
       fill_in "accreditation_start_date_2i", with: "1"
