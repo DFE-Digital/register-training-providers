@@ -8,7 +8,12 @@ module Providers
 
       def new
         accreditation_data = accreditation_session.load_accreditation
-        @form = ::Accreditations::StartDateForm.new((accreditation_data || {})
+        unless accreditation_data
+          redirect_to number_path
+          return
+        end
+
+        @form = ::Accreditations::StartDateForm.new(accreditation_data
                   .slice(:start_date, :start_date_day,
                          :start_date_month, :start_date_year))
         @form.provider_id = accreditation_data[:provider_id]
@@ -62,6 +67,14 @@ module Providers
           journey_coordinator(:start_date, provider).next_path
         else
           provider_new_accreditation_end_date_required_path(provider_id: provider.id)
+        end
+      end
+
+      def number_path
+        if setup_context?
+          providers_setup_accreditations_path(**journey_params)
+        else
+          provider_new_accreditation_path(provider_id: provider.id, **journey_params)
         end
       end
 

@@ -5,6 +5,11 @@ module Accreditations
 
     def new
       accreditation_data = accreditation_session.load_accreditation
+      unless accreditation_data
+        redirect_to provider_new_accreditation_path(provider_id: provider.id, **journey_params)
+        return
+      end
+
       @provider = provider
       @form = Accreditations::StartDateForm.new(start_date: accreditation_data[:start_date])
       @form.provider_id = provider.id
