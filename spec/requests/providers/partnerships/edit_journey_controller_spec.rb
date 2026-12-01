@@ -47,6 +47,28 @@ RSpec.describe "Provider partnership edit journey", type: :request do
           params: { academic_years: { academic_year_ids: ids } }
   end
 
+  describe "GET cancel" do
+    it "clears the draft and returns to the partnerships list" do
+      get root_path
+      expect(session[:"partnership_edit_#{partnership.id}"]).to be_present
+
+      get provider_cancel_edit_partnership_path(partnership, provider_id: provider.id)
+
+      expect(response).to redirect_to(provider_partnerships_path(provider))
+      expect(session[:"partnership_edit_#{partnership.id}"]).to be_nil
+    end
+
+    it "does not reuse a cancelled draft when the journey is restarted" do
+      get root_path
+      partnership.update!(duration: Date.new(2020, 9, 1)...Date.new(2021, 7, 31))
+      get provider_cancel_edit_partnership_path(partnership, provider_id: provider.id)
+
+      get root_path
+
+      expect(session[:"partnership_edit_#{partnership.id}"].to_s).to include("2020")
+    end
+  end
+
   describe "GET the first step" do
     it "seeds the journey from the partnership" do
       get root_path
@@ -112,7 +134,7 @@ RSpec.describe "Provider partnership edit journey", type: :request do
       submit_academic_years([""])
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(response.body).to include("Select academic year")
+      expect(response.body).to include("Select at least one academic year")
     end
 
     it "moves on to check your answers" do

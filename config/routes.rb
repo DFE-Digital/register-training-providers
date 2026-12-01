@@ -196,6 +196,9 @@ Rails.application.routes.draw do
     post "partnerships/new(/:step)", to: "providers/partnerships/journey#update", as: :partnership_step
 
     # Edit journey
+    get "partnerships/:partnership_id/edit/cancel",
+        to: "providers/partnerships/edit_journey#cancel",
+        as: :cancel_edit_partnership
     get "partnerships/:partnership_id/edit(/:step)",
         to: "providers/partnerships/edit_journey#new",
         as: :edit_partnership_step
