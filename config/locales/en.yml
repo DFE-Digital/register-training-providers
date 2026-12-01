@@ -188,7 +188,7 @@ en:
         academic_years:
           attributes:
             academic_year_ids:
-              blank: Select academic year
+              blank: Select at least one academic year
         partnerships/dates_form:
           attributes:
             start_date:
