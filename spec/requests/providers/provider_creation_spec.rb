@@ -102,6 +102,34 @@ RSpec.describe "Provider creation", type: :request do
     end
   end
 
+  describe "setup accreditation draft" do
+    it "preserves the start date when the accreditation number changes" do
+      complete_onboarding_and_accreditation(accreditation_status: "accredited")
+      post new_provider_type_path, params: { provider: { provider_type: "hei" } }
+      post new_provider_details_path, params: { provider: provider_details_params }
+
+      post providers_setup_accreditations_accreditation_path, params: {
+        accreditation: { number: "1234" }
+      }
+      post providers_setup_accreditations_start_date_path, params: {
+        accreditation: {
+          start_date_day: "15",
+          start_date_month: "6",
+          start_date_year: Date.current.year.to_s
+        }
+      }
+      post providers_setup_accreditations_accreditation_path, params: {
+        accreditation: { number: "5678" }
+      }
+
+      get providers_setup_accreditations_start_date_path
+
+      expect(response.body).to include('value="15"')
+      expect(response.body).to include('value="6"')
+      expect(response.body).to include("value=\"#{Date.current.year}\"")
+    end
+  end
+
   describe "provider type session guard" do
     it "redirects to the accreditation question when the session answer is missing" do
       post new_provider_type_path, params: { provider: { provider_type: "hei" } }
