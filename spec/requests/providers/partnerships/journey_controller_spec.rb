@@ -128,7 +128,7 @@ RSpec.describe "Provider partnership add journey", type: :request do
       submit_academic_years([""])
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(response.body).to include("Select academic year")
+      expect(response.body).to include("Select at least one academic year")
     end
 
     it "moves on to check your answers" do
