@@ -7,8 +7,7 @@ module Providers
       helper_method :back_path, :form_url, :cancel_path
 
       def new
-        accreditation_session.load_accreditation
-        @form = ::Accreditations::EndDateRequiredForm.new
+        @form = ::Accreditations::EndDateRequiredForm.from_accreditation_data(accreditation_session.load_accreditation)
         @provider = provider
         authorize provider, :manage_accreditations?
       end

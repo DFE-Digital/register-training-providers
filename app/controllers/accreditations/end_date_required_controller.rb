@@ -7,7 +7,7 @@ module Accreditations
 
     def new
       @provider = provider
-      @form = Accreditations::EndDateRequiredForm.new
+      @form = Accreditations::EndDateRequiredForm.from_accreditation_data(accreditation_session.load_accreditation)
 
       authorize provider, :manage_accreditations?
     end
