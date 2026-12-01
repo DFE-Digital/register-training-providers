@@ -19,7 +19,7 @@ RSpec.describe "Editing partnership", type: :feature do
       p = create_partnership(
         provider: training_partner,
         accredited_provider: accredited_provider,
-        duration: academic_year_current.duration.to_a.sample..
+        duration: started_partnership_duration(academic_year_current)
       )
       p.academic_years << academic_year_current
       p
@@ -186,7 +186,7 @@ RSpec.describe "Editing partnership", type: :feature do
       p = create_partnership(
         provider: partner,
         accredited_provider: provider,
-        duration: academic_year.duration.to_a.sample..
+        duration: started_partnership_duration(academic_year)
       )
       p.academic_years << academic_year
       p
@@ -278,6 +278,17 @@ private
       fill_in "Month", with: "9"
       fill_in "Year", with: current_year.to_s
     end
+  end
+
+  # A partnership that has already started, so the edit journey offers the
+  # steps and the end journey is available. Sampling the whole academic year
+  # can pick a future date, which the journey treats as scheduled.
+  def started_partnership_duration(academic_year)
+    duration = academic_year.duration
+    latest_start = [duration.end, Time.zone.today - 1.day].min
+    latest_start = duration.begin if latest_start < duration.begin
+
+    rand(duration.begin..latest_start)..
   end
 
   def create_partnership(provider:, accredited_provider:, duration:)
