@@ -65,7 +65,7 @@ module PartnershipHelper
   end
 
   def partnership_rows(partnership, change_paths: {}, provider_accredited: nil, partnership_types: nil,
-                       show_status: false, enter_end_date: false)
+                       show_status: false, enter_end_date: false, dates: nil)
     rows = []
 
     ap_row = { key: { text: "Accredited provider" },
@@ -84,8 +84,9 @@ module PartnershipHelper
 
     rows << partnership_types_row(partnership_types, change_paths[:types]) unless partnership_types.nil?
 
-    rows << partnership_start_row(partnership.duration, change_paths[:start_date])
-    rows << partnership_end_row(partnership.duration, change_paths[:end_date], enter_end_date:)
+    dates ||= partnership.duration
+    rows << partnership_start_row(dates, change_paths[:start_date])
+    rows << partnership_end_row(dates, change_paths[:end_date], enter_end_date:)
 
     if show_status
       tag_details = partnership.status_tag
