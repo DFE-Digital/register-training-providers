@@ -271,6 +271,20 @@ RSpec.describe "Provider partnership edit journey", type: :request do
       expect(replacement.academic_years).to include(academic_year)
     end
 
+    it "shows the replacement's start date on check your answers" do
+      get root_path
+      submit_start_date
+      submit_end_date_question
+      submit_academic_years
+      patch step_path("types"), params: { types: { partnership_types: [PartnershipTypeEnum::RECRUITMENT] } }
+
+      get step_path("check-your-answers")
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(Time.zone.today.to_fs(:govuk))
+      expect(response.body).not_to include("1 September 2024")
+    end
+
     it "starts a replacement when a type is added" do
       complete_journey([PartnershipTypeEnum::RECRUITMENT,
                         PartnershipTypeEnum::TRAINING_AND_DELIVERY,
