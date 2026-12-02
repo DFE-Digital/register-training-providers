@@ -151,12 +151,23 @@ module Providers
         @partnership_types = wizard.selected_partnership_types
         @save_path = wizard.current_step_path
         @save_button_text = "Save partnership"
+        @dates = revised_partnership_dates if wizard.revises_partnership?
         @change_paths = {
           types: change_step_path(:types),
           start_date: change_step_path(:start_date),
           end_date: change_step_path(:end_date_question),
           academic_years: change_step_path(:academic_years)
         }
+      end
+
+      # Removing or adding a type splits the partnership: the current record
+      # ends today and the replacement starts today. Check your answers shows
+      # the dates the surviving partnership will have.
+      def revised_partnership_dates
+        today = Time.zone.today
+        end_date = @form.end_date
+
+        end_date.present? ? (today...end_date) : (today..)
       end
 
       def change_step_path(step)
