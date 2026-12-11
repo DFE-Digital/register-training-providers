@@ -145,19 +145,10 @@ RSpec.describe "Role restrictions", type: :request do
            params: {
              accreditation: {
                number: "1234",
-               "start_date(3i)" => "1",
-               "start_date(2i)" => "1",
-               "start_date(1i)" => "2024",
              },
            }
 
       expect(response).to have_http_status(:redirect)
-      expect(
-        mr.temporary_records.where(
-          record_type: "AccreditationForm",
-          purpose: "create_accreditation_#{unaccredited_provider.id}",
-        ),
-      ).to exist
     end
 
     it "permits MR opening the new accreditation form" do

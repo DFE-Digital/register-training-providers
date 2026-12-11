@@ -1,7 +1,8 @@
 class Providers::AccreditationController < CheckController
   include DebuggerParamHelper
+  include AccreditationJourneyController
 
-  helper_method :back_path
+  helper_method :back_path, :form_url, :cancel_path
 
   def new
     provider_type_data = provider_session.load_provider_type
@@ -29,29 +30,32 @@ class Providers::AccreditationController < CheckController
       return
     end
 
-    accreditation_data = provider_session.load_accreditation
-    @form = AccreditationForm.new(accreditation_data || {})
-    @form.provider_creation_mode = true
+    accreditation_data = accreditation_session.load_accreditation
+    @form = Accreditations::AccreditationNumberForm.new((accreditation_data || {}).slice(:number))
     @form.provider_id = provider.id
     @form.provider_type = provider.provider_type
 
-    authorize @form
+    authorize provider, :create? if setup_context?
+    authorize @form unless setup_context?
 
     render :new
   end
 
   def create
-    @form = AccreditationForm.new(create_accreditation_params)
-    @form.provider_creation_mode = true
-
+    @form = Accreditations::AccreditationNumberForm.new(create_accreditation_params)
     provider = provider_session.load_provider
     @form.provider_id = provider&.id
     @form.provider_type = provider&.provider_type
 
-    authorize @form
+    authorize provider, :create? if setup_context?
+    authorize @form unless setup_context?
 
     if @form.valid?
-      provider_session.store_accreditation(@form.attributes)
+      if params[:goto] == "confirm"
+        accreditation_session.add_attributes(@form.attributes)
+      else
+        provider_session.store_accreditation(@form.attributes)
+      end
 
       redirect_to journey_coordinator(:accreditation, provider).next_path
     else
@@ -64,6 +68,22 @@ private
   def back_path
     provider = provider_session.load_provider
     journey_coordinator(:accreditation, provider).back_path
+  end
+
+  def form_url
+    if setup_context?
+      providers_setup_accreditations_path(**journey_params)
+    else
+      provider_new_accreditation_path
+    end
+  end
+
+  def cancel_path
+    if setup_context?
+      root_path
+    else
+      provider_accreditations_path(@provider)
+    end
   end
 
   def create_accreditation_params
