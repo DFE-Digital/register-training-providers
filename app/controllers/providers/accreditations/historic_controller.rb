@@ -4,7 +4,7 @@ module Providers
       def index
         authorize provider, :show?
 
-        @accreditations = policy_scope(provider.accreditations.historic)
+        @accreditations = policy_scope(provider.accreditations.historic).order(end_date: :desc)
       end
 
     private
