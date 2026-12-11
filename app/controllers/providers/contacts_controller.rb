@@ -77,7 +77,7 @@ class Providers::ContactsController < ApplicationController
 private
 
   def provider
-    @provider ||= Provider.find(params[:provider_id])
+    @provider ||= Provider.find(params.expect(:provider_id))
   end
 
   def contact_form_params
