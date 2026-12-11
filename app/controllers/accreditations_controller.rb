@@ -12,9 +12,9 @@ class AccreditationsController < ApplicationController
     @provider = provider
     accreditation_data = accreditation_session.load_accreditation
     @form = if accreditation_data
-              Accreditations::NumberForm.new({ number: accreditation_data[:number] })
+              Accreditations::AccreditationNumberForm.new({ number: accreditation_data[:number] })
             else
-              Accreditations::NumberForm.new
+              Accreditations::AccreditationNumberForm.new
             end
 
     @form.provider_id = provider.id
@@ -41,7 +41,7 @@ class AccreditationsController < ApplicationController
   end
 
   def create
-    @form = Accreditations::NumberForm.new(accreditation_form_params)
+    @form = Accreditations::AccreditationNumberForm.new(accreditation_form_params)
     @form.provider_id = provider.id
     @form.provider_type = provider.provider_type
     authorize @form

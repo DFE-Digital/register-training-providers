@@ -8,7 +8,7 @@ RSpec.describe "Creating accreditation", type: :feature do
   context "with valid data" do
     let(:provider) { create(:provider, :hei_without_accreditation) }
 
-    scenario "Market Regulation user creates accreditation for an unaccredited provider" do
+    scenario "Market Regulation user creates accreditation for an unaccredited provider with no end date" do
       given_i_am_authenticated(user: create(:user, :mr))
 
       visit provider_accreditations_path(provider)
@@ -25,6 +25,39 @@ RSpec.describe "Creating accreditation", type: :feature do
 
       click_button "Continue"
       choose "No"
+      click_button "Continue"
+      click_button "Save accreditation"
+
+      expect(page).to have_content("Accreditation added")
+      expect(provider.reload.accreditation_status).to eq("accredited")
+    end
+
+    scenario "Market Regulation user creates accreditation for an unaccredited provider with an end date" do
+      given_i_am_authenticated(user: create(:user, :mr))
+
+      visit provider_accreditations_path(provider)
+      click_link "Add accreditation"
+
+      fill_in "What is the accreditation number?", with: "1234"
+      click_button "Continue"
+
+      within_fieldset("When does the accreditation start?") do
+        fill_in "Day", with: "1"
+        fill_in "Month", with: "1"
+        fill_in "Year", with: Date.current.year.to_s
+      end
+
+      click_button "Continue"
+
+      choose "Yes"
+      click_button "Continue"
+
+      within_fieldset("When does the accreditation end?") do
+        fill_in "Day", with: "1"
+        fill_in "Month", with: "12"
+        fill_in "Year", with: (Date.current.year + 1).to_s
+      end
+
       click_button "Continue"
       click_button "Save accreditation"
 
@@ -130,6 +163,8 @@ RSpec.describe "Creating accreditation", type: :feature do
 
       click_button "Continue"
 
+      expect(page).to have_content("When does the accreditation start?")
+
       click_button "Continue"
 
       expect(page).to have_error_summary("Enter accreditation start date")
@@ -138,7 +173,6 @@ RSpec.describe "Creating accreditation", type: :feature do
     scenario "invalid number format for HEI" do
       visit new_accreditation_path(provider_id: provider.id)
 
-      Date.current.year
       fill_in "What is the accreditation number?", with: "5678"
 
       click_button "Continue"
@@ -150,7 +184,6 @@ RSpec.describe "Creating accreditation", type: :feature do
       scitt_provider = create(:provider, :scitt, :accredited)
       visit new_accreditation_path(provider_id: scitt_provider.id)
 
-      Date.current.year
       fill_in "What is the accreditation number?", with: "1678"
 
       click_button "Continue"

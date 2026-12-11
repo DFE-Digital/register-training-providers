@@ -31,7 +31,7 @@ class Providers::AccreditationController < CheckController
     end
 
     accreditation_data = accreditation_session.load_accreditation
-    @form = Accreditations::NumberForm.new((accreditation_data || {}).slice(:number))
+    @form = Accreditations::AccreditationNumberForm.new((accreditation_data || {}).slice(:number))
     @form.provider_id = provider.id
     @form.provider_type = provider.provider_type
 
@@ -42,7 +42,7 @@ class Providers::AccreditationController < CheckController
   end
 
   def create
-    @form = Accreditations::NumberForm.new(create_accreditation_params)
+    @form = Accreditations::AccreditationNumberForm.new(create_accreditation_params)
     provider = provider_session.load_provider
     @form.provider_id = provider&.id
     @form.provider_type = provider&.provider_type

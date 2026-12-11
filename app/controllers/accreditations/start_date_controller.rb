@@ -5,6 +5,8 @@ module Accreditations
 
     def new
       accreditation_data = accreditation_session.load_accreditation
+      authorize provider, :manage_accreditations?
+
       unless accreditation_data
         redirect_to provider_new_accreditation_path(provider_id: provider.id, **journey_params)
         return
@@ -13,8 +15,6 @@ module Accreditations
       @provider = provider
       @form = Accreditations::StartDateForm.new(start_date: accreditation_data[:start_date])
       @form.provider_id = provider.id
-
-      authorize provider, :manage_accreditations?
     end
 
     def create
@@ -34,7 +34,7 @@ module Accreditations
   private
 
     def provider
-      @provider ||= Provider.find(params[:provider_id])
+      @provider ||= Provider.find(params.expect(:provider_id))
     end
 
     def back_path
