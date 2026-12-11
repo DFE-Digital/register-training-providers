@@ -59,6 +59,12 @@ RSpec.describe Accreditation, type: :model do
       end
     end
 
+    describe ".historic" do
+      it "only returns expired accreditations" do
+        expect(Accreditation.historic).to contain_exactly(expired_accreditation)
+      end
+    end
+
     describe ".order_by_start_date" do
       it "orders accreditations by start date" do
         accreditations = Accreditation.order_by_start_date

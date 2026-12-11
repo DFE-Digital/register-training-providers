@@ -125,7 +125,6 @@ Rails.application.routes.draw do
     resource :archive, only: [:show, :update], module: :providers
     resource :restore, only: [:show, :update], module: :providers
     resource :delete, only: [:show, :destroy], module: :providers
-    resources :accreditations, only: [:index], controller: "accreditations"
     resources :contacts, only: [:index, :new, :create, :edit, :update], controller: "providers/contacts" do
       checkable(:contacts, module_prefix: :providers)
       resource :delete, only: [:show, :destroy], module: "providers/contacts"
@@ -215,6 +214,14 @@ Rails.application.routes.draw do
     # Delete
     get "partnerships/:partnership_id/delete", to: "providers/partnerships/deletes#show", as: :partnership_delete
     delete "partnerships/:partnership_id/delete", to: "providers/partnerships/deletes#destroy"
+
+    # === Accreditations ===
+
+    # Listing
+    get "accreditations", to: "accreditations#index", as: :accreditations
+
+    # Historic
+    get "accreditations/historic", to: "providers/accreditations/historic#index", as: :historic_accreditations
   end
 
   resources :accreditations, except: [:index, :show] do
