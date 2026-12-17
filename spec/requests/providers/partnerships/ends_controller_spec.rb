@@ -27,6 +27,17 @@ RSpec.describe "Ending a partnership", type: :request do
       expect(response.body).to include("will end all partnership types today")
       expect(response.body).to include("historic partnerships")
     end
+
+    it "places the cancel link beside the end partnership button" do
+      get provider_partnership_end_path(partnership, provider_id: provider.id)
+
+      group = response.parsed_body.css(".govuk-button-group")
+        .find { |element| element.text.include?("End partnership") }
+
+      expect(group).not_to be_nil
+      expect(group.css("button").map { |button| button.text.squish }).to eq(["End partnership"])
+      expect(group.css("a").map { |link| link.text.squish }).to eq(["Cancel"])
+    end
   end
 
   describe "PATCH the confirmation" do

@@ -9,8 +9,7 @@
   The partnership will then appear in historic partnerships.
 </p>
 
-<%= govuk_button_to("End partnership", @end_path, method: :patch) %>
-
-<p class="govuk-body">
+<div class="govuk-button-group">
+  <%= govuk_button_to("End partnership", @end_path, method: :patch) %>
   <%= govuk_link_to("Cancel", @cancel_path) %>
-</p>
+</div>
