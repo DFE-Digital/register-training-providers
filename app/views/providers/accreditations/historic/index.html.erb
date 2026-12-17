@@ -1,5 +1,5 @@
 <%= content_for(:breadcrumbs) do %>
-  <%= govuk_back_link(text: "Back", href: providers_path) %>
+  <%= govuk_back_link(text: "Back", href: provider_accreditations_path(@provider)) %>
 <% end %>
 
 <% provider_page_data(@provider) %>
