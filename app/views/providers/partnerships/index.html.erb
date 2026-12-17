@@ -15,16 +15,15 @@
   </div>
 <% end %>
 
-<% if @historic_partnerships_count.positive? %>
-  <p class="govuk-body">
-    <%= govuk_link_to("View historic partnerships (#{@historic_partnerships_count})",
-                      provider_historic_partnerships_path(@provider)) %>
-  </p>
-<% end %>
-
-<% if policy(@provider).manage_partnerships? %>
+<% if @historic_partnerships_count.positive? || policy(@provider).manage_partnerships? %>
   <div class="govuk-button-group">
-    <%= govuk_button_link_to("Add partnership", provider_partnership_step_path(@provider)) %>
+    <% if policy(@provider).manage_partnerships? %>
+      <%= govuk_button_link_to("Add partnership", provider_partnership_step_path(@provider)) %>
+    <% end %>
+    <% if @historic_partnerships_count.positive? %>
+      <%= govuk_link_to("View historic partnerships (#{@historic_partnerships_count})",
+                        provider_historic_partnerships_path(@provider)) %>
+    <% end %>
   </div>
 <% end %>
 

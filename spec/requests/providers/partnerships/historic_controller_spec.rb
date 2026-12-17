@@ -45,9 +45,31 @@ RSpec.describe "Provider partnership history", type: :request do
       expect(response.body).to include(current_partner.operating_name)
       expect(response.body).not_to include(historic_partner.operating_name)
     end
+
+    it "places the historic partnerships link beside the add partnership button" do
+      get provider_partnerships_path(provider)
+
+      group = response.parsed_body.css(".govuk-button-group")
+        .find { |element| element.text.include?("Add partnership") }
+
+      expect(group).not_to be_nil
+      expect(group.css("a").map { |link| link.text.squish })
+        .to eq(["Add partnership", "View historic partnerships (1)"])
+    end
   end
 
   describe "the historic partnerships page" do
+    it "is a standalone page with a heading and a link back to the partnerships listing" do
+      get provider_historic_partnerships_path(provider)
+
+      document = response.parsed_body
+      back_link = document.css("a").find { |link| link.text.squish == "Back" }
+
+      expect(document.at_css("h1")&.text&.squish).to eq("Historic partnerships")
+      expect(document.at_css(".app-secondary-navigation")).to be_nil
+      expect(back_link&.[]("href")).to eq(provider_partnerships_path(provider))
+    end
+
     it "lists ended partnerships with their types and dates" do
       get provider_historic_partnerships_path(provider)
 
