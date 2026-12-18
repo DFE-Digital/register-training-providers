@@ -36,6 +36,7 @@ class Accreditation < ApplicationRecord
   validates :start_date, presence: true
 
   scope :current, -> { where("start_date <= ? AND (end_date IS NULL OR end_date >= ?)", Date.current, Date.current) }
+  scope :historic, -> { where(end_date: ..(Date.current - 1.day)) }
   scope :history, -> { order(start_date: :desc, created_at: :desc) }
   scope :order_by_start_date, -> { order(:start_date, :created_at) }
 

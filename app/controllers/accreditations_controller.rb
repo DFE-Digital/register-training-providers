@@ -3,7 +3,7 @@ class AccreditationsController < ApplicationController
 
   def index
     authorize provider.accreditations.build
-    @accreditations = policy_scope(provider.accreditations).order_by_start_date
+    @accreditations = policy_scope(provider.accreditations.current).order_by_start_date
   end
 
   def new
