@@ -123,8 +123,7 @@ RSpec.feature "Provider Creation - Back Button Navigation" do
 
       # Test back from Address to Accreditation
       when_i_click_the_back_link
-      then_i_should_be_on_the_accreditation_page
-      and_my_accreditation_details_should_be_filled
+      then_i_should_be_on_the_accreditation_end_date_required_page
 
       # Go forward
       when_i_click_on("Continue")
@@ -302,6 +301,44 @@ RSpec.feature "Provider Creation - Back Button Navigation" do
       expect(page).to have_content("New Operating Name")
     end
 
+    scenario "Change accreditation - continue returns to check page" do
+      given_i_am_an_authenticated_user
+      when_i_start_creating_a_provider
+      and_i_answer_the_onboarding_question_as("Today")
+      and_i_answer_the_first_become_active_question_as("Same as onboarded at date,")
+      and_i_answer_the_accreditation_question_as("Yes")
+      and_i_select_provider_type(:scitt)
+      and_i_fill_in_provider_details
+      and_i_fill_in_accreditation_details
+      and_i_fill_in_manual_address
+      and_i_select_address_types
+      then_i_should_be_on_the_check_page
+
+      click_on("Change accredited provider number")
+      then_i_should_be_on_the_accreditation_page
+      expect(page.current_url).to include("goto=confirm")
+      when_i_click_the_back_link
+      then_i_should_be_on_the_check_page
+
+      click_on("Change accredited provider number")
+      fill_in "What is the accreditation number?", with: "5867"
+      when_i_click_on("Continue")
+      expect(page).to have_current_path("/providers/new/accreditations/start_date?goto=confirm")
+      expect(find_field("accreditation_start_date_3i").value).to eq("1")
+      expect(find_field("accreditation_start_date_2i").value).to eq("1")
+      expect(find_field("accreditation_start_date_1i").value).to eq(Date.current.year.to_s)
+
+      fill_in "accreditation_start_date_3i", with: "1"
+      fill_in "accreditation_start_date_2i", with: "1"
+      fill_in "accreditation_start_date_1i", with: Date.current.year.to_s
+      when_i_click_on("Continue")
+      expect(page).to have_current_path("/providers/new/accreditations/end_date_required?goto=confirm")
+
+      choose "No"
+      when_i_click_on("Continue")
+      then_i_should_be_on_the_check_page
+    end
+
     scenario "Change address with search results - back unwinds through select to check" do
       given_i_am_an_authenticated_user
       and_i_have_completed_provider_creation_with_address_search
@@ -416,10 +453,15 @@ RSpec.feature "Provider Creation - Back Button Navigation" do
 
   def and_i_fill_in_accreditation_details
     @accreditation_number = @provider.hei? ? "1234" : "5678"
-    fill_in "Accredited provider number", with: @accreditation_number
+    fill_in "What is the accreditation number?", with: @accreditation_number
+    click_on("Continue")
+
     fill_in "accreditation_start_date_3i", with: "1"
     fill_in "accreditation_start_date_2i", with: "1"
     fill_in "accreditation_start_date_1i", with: Date.current.year.to_s
+    click_on("Continue")
+
+    choose "No"
     click_on("Continue")
   end
 
@@ -466,7 +508,11 @@ RSpec.feature "Provider Creation - Back Button Navigation" do
   end
 
   def then_i_should_be_on_the_accreditation_page
-    expect(page).to have_current_path("/providers/new/accreditation", ignore_query: true)
+    expect(page).to have_current_path("/providers/new/accreditations", ignore_query: true)
+  end
+
+  def then_i_should_be_on_the_accreditation_end_date_required_page
+    expect(page).to have_current_path("/providers/new/accreditations/end_date_required", ignore_query: true)
   end
 
   def then_i_should_be_on_the_address_page
@@ -511,7 +557,7 @@ RSpec.feature "Provider Creation - Back Button Navigation" do
   end
 
   def and_my_accreditation_details_should_be_filled
-    expect(find_field("Accredited provider number").value).to eq(@accreditation_number)
+    expect(find_field("What is the accreditation number?").value).to eq(@accreditation_number)
   end
 
   def and_my_address_should_be_filled
