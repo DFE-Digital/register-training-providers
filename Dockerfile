@@ -3,7 +3,7 @@
 # production: runs the actual app
 
 # Build builder image
-FROM ruby:3.4.13-alpine3.24 AS builder
+FROM ruby:3.4.13-alpine3.25 AS builder
 
 WORKDIR /app
 
@@ -19,7 +19,7 @@ RUN apk add --update --no-cache tzdata && \
 # yaml-dev: psych issues
 RUN apk add --no-cache \
     'zlib>=1.3.2-r1' \
-    build-base git yarn postgresql16-dev yaml-dev
+    build-base git yarn libpq-dev yaml-dev
 
 # Install gems defined in Gemfile
 COPY Gemfile Gemfile.lock ./
@@ -56,7 +56,7 @@ RUN rm -rf node_modules log/* tmp/* /tmp && \
     find /usr/local/bundle/gems -name "*.html" -delete
 
 # Build runtime image
-FROM ruby:3.4.13-alpine3.24 AS production
+FROM ruby:3.4.13-alpine3.25 AS production
 
 # The application runs from /app
 WORKDIR /app
