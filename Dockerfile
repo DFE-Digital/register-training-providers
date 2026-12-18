@@ -72,6 +72,7 @@ RUN addgroup -S appgroup -g 20001 && adduser -S appuser -G appgroup -u 10001
 # libpq: required to run postgres
 RUN apk add --no-cache \
     'zlib>=1.3.2-r1' \
+    'busybox>=1.37.0-r35' \
     libpq
 
 # Copy files generated in the builder image
