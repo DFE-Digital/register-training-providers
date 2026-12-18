@@ -59,6 +59,7 @@ module DataImporter
 
     def assign_duration(partnership)
       partnership.duration = duration_range
+      partnership.single_day = single_day?
     end
 
     def attach_academic_years(partnership)
@@ -101,10 +102,19 @@ module DataImporter
     end
 
     def duration_range
-      start_date = parse_date(value("partnership__start_date"))
-      end_date   = parse_date(value("partnership__end_date"))
-
       start_date..end_date
+    end
+
+    def single_day?
+      start_date.present? && end_date.present? && start_date == end_date
+    end
+
+    def start_date
+      @start_date ||= parse_date(value("partnership__start_date"))
+    end
+
+    def end_date
+      @end_date ||= parse_date(value("partnership__end_date"))
     end
 
     def academic_years

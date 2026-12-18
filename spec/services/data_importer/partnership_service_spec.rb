@@ -127,6 +127,21 @@ RSpec.describe DataImporter::PartnershipService do
       end
     end
 
+    context "when importing a same-day partnership" do
+      let(:same_day_row) do
+        row.merge("partnership__start_date" => Date.new(2020, 8, 1),
+                  "partnership__end_date" => Date.new(2020, 8, 1))
+      end
+
+      it "marks it as a single day" do
+        described_class.call(same_day_row)
+
+        partnership = Partnership.last
+        expect(partnership).to be_single_day
+        expect(partnership.ends_on).to eq(Date.new(2020, 8, 1))
+      end
+    end
+
     context "when re-importing a historical row" do
       let(:historical_row) do
         row.merge("partnership__start_date" => Date.new(2019, 9, 1),
