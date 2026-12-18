@@ -46,6 +46,7 @@
     - created_at
     - discarded_at
     - duration
+    - single_day
     - provider_id
     - updated_at
   :partnership_types:

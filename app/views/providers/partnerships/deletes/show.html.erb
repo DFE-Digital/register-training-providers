@@ -10,8 +10,7 @@
 
 <%= govuk_warning_text(text: "Deleting a partnership is permanent – you cannot undo it.") %>
 
-<%= govuk_button_to("Delete partnership", @delete_path, method: :delete, warning: true) %>
-
-<p class="govuk-body">
+<div class="govuk-button-group">
+  <%= govuk_button_to("Delete partnership", @delete_path, method: :delete, warning: true) %>
   <%= govuk_link_to("Cancel", @cancel_path) %>
-</p>
+</div>

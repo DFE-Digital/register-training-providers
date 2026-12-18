@@ -44,7 +44,23 @@ RSpec.describe Partnerships::Steps::EndDateStep do
 
     it "rejects it" do
       expect(step).not_to be_valid
-      expect(step.errors[:end_date].join).to include("must be after")
+      expect(step.errors[:end_date].join).to include("must be on or after")
+    end
+  end
+
+  context "when the end date is the same as the start date" do
+    subject(:step) do
+      described_class.new(end_date_day: 1, end_date_month: 9, end_date_year: 2026, wizard: wizard)
+    end
+
+    let(:repository) { DfE::Wizard::Repository::InMemory.new }
+    let(:state_store) { Partnerships::StateStores::PartnershipStore.new(repository:) }
+    let(:wizard) { double(state_store:) }
+
+    before { state_store.write(start_date: Date.new(2026, 9, 1)) }
+
+    it "allows a single-day partnership" do
+      expect(step).to be_valid
     end
   end
 end
