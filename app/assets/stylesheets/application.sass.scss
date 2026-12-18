@@ -66,3 +66,7 @@
   flex-wrap: wrap;
   gap: 5px;
 }
+
+.govuk-button-group > form {
+  display: flex;
+}
