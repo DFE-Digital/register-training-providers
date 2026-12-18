@@ -45,9 +45,15 @@ module Partnerships
                    state[:end_date] || default_end_date
                  end
 
-      return AcademicYear.none if end_date <= start_date
+      return AcademicYear.none if end_date < start_date
 
-      AcademicYear.where("duration && daterange(?, ?)", start_date, end_date).order(duration: :desc)
+      scope = if end_date == start_date
+                AcademicYear.where("duration @> ?::date", start_date)
+              else
+                AcademicYear.where("duration && daterange(?, ?)", start_date, end_date)
+              end
+
+      scope.order(duration: :desc)
     end
 
     def previous_step_override

@@ -36,7 +36,7 @@ module Partnerships
 
     def seed_from_partnership
       duration = partnership.duration
-      ending = duration.end.is_a?(Date) ? duration.end : nil
+      ending = partnership.ends_on
 
       state_store.write(
         start_date: duration.begin,
@@ -67,7 +67,7 @@ module Partnerships
     # today and starts a replacement, so the answers have to be valid for that
     # replacement rather than for the existing record.
     def revises_partnership?(on: Time.zone.today)
-      return false unless partnership.can_be_ended?(on:)
+      return false unless partnership.revisable?(on:)
 
       selected_types = Array(selected_partnership_types).map(&:to_s).uniq.sort
       selected_types != partnership.partnership_types.kept.map(&:partnership_type).sort

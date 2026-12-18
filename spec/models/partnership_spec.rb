@@ -192,16 +192,20 @@ RSpec.describe Partnership, type: :model do
       expect(partnership.reload.duration.end).to eq(1.month.from_now.to_date)
     end
 
-    it "refuses a partnership that starts today rather than writing an empty duration" do
-      partnership.update!(duration: Time.zone.today..)
+    it "ends a partnership that starts today as a single-day range" do
+      today = Time.zone.today
+      partnership.update!(duration: today..)
 
-      expect(partnership.end!).to be(false)
+      expect(partnership.end!).to be(true)
 
       partnership.reload
-      expect(partnership.duration.begin).to eq(Time.zone.today)
-      expect(partnership.duration.end).not_to be_a(Date)
-      expect(described_class.current_or_scheduled).to include(partnership)
-      expect(partnership).not_to be_ended_on
+      expect(partnership.duration).to eq(today...(today + 1.day))
+      expect(partnership.duration).to cover(today)
+      expect(partnership).to be_single_day
+      expect(partnership.ends_on).to eq(today)
+      expect(described_class.ended).to include(partnership)
+      expect(described_class.current_or_scheduled).not_to include(partnership)
+      expect(partnership).to be_ended_on
     end
 
     it "frees its partnership types for a replacement partnership" do
@@ -330,10 +334,10 @@ RSpec.describe Partnership, type: :model do
       expect(partnership).to be_can_be_ended
     end
 
-    it "is false on the start date, when there is no day before today to end it on" do
+    it "is true on the start date, so it can be ended on the same day" do
       partnership.update!(duration: Time.zone.today..)
 
-      expect(partnership).not_to be_can_be_ended
+      expect(partnership).to be_can_be_ended
     end
 
     it "is false when the partnership has only a start date in the future" do
@@ -352,6 +356,45 @@ RSpec.describe Partnership, type: :model do
       undated = build(:partnership, duration: nil)
 
       expect(undated).not_to be_can_be_ended
+    end
+  end
+
+  describe "#revisable?" do
+    it "is true once the partnership started before today and has not ended" do
+      partnership.update!(duration: 1.year.ago..)
+
+      expect(partnership).to be_revisable
+    end
+
+    it "is false on the start date, when the partnership is edited in place" do
+      partnership.update!(duration: Time.zone.today..)
+
+      expect(partnership).not_to be_revisable
+    end
+
+    it "is false when the partnership has not started yet or has already ended" do
+      partnership.update!(duration: 1.month.from_now..)
+      expect(partnership).not_to be_revisable
+
+      partnership.update!(duration: 1.year.ago...1.month.ago)
+      expect(partnership).not_to be_revisable
+    end
+  end
+
+  describe ".duration_between" do
+    it "uses an exclusive range for different dates" do
+      range = described_class.duration_between(Date.new(2026, 9, 1), Date.new(2027, 7, 31))
+
+      expect(range).to eq(Date.new(2026, 9, 1)...Date.new(2027, 7, 31))
+      expect(range.exclude_end?).to be(true)
+    end
+
+    it "uses a single-day range for the same date" do
+      date = Date.new(2026, 9, 1)
+      range = described_class.duration_between(date, date)
+
+      expect(range).to eq(date...(date + 1.day))
+      expect(range).to cover(date)
     end
   end
 

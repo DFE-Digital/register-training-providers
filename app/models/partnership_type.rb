@@ -85,7 +85,6 @@ private
   end
 
   def historical_partnership?
-    ended_on = partnership.duration&.end
-    ended_on.is_a?(Date) && ended_on <= Time.zone.today
+    partnership.ended_on?
   end
 end

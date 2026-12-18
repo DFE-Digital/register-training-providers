@@ -2,13 +2,14 @@
 #
 # Table name: partnerships
 #
-#  id                     :uuid             not null, primary key
-#  discarded_at           :datetime
-#  duration               :daterange
-#  created_at             :datetime         not null
-#  updated_at             :datetime         not null
-#  accredited_provider_id :uuid             not null
-#  provider_id            :uuid             not null
+#  id                                                                   :uuid             not null, primary key
+#  discarded_at                                                         :datetime
+#  duration                                                             :daterange
+#  single_day(Starts and ends on same date; duration is [date, date+1)) :boolean          default(FALSE), not null
+#  created_at                                                           :datetime         not null
+#  updated_at                                                           :datetime         not null
+#  accredited_provider_id                                               :uuid             not null
+#  provider_id                                                          :uuid             not null
 #
 # Indexes
 #
@@ -40,11 +41,13 @@ class Partnership < ApplicationRecord
   validate :partnership_types_remain_available, if: -> { persisted? && will_save_change_to_duration? }
 
   scope :current_or_scheduled, lambda {
-    where("upper(duration) > ?", Time.zone.today)
+    where("(single_day AND lower(duration) > ?) OR (NOT single_day AND upper(duration) > ?)",
+          Time.zone.today, Time.zone.today)
   }
 
   scope :ended, lambda {
-    where("upper(duration) <= ?", Time.zone.today)
+    where("(single_day AND lower(duration) <= ?) OR (NOT single_day AND upper(duration) <= ?)",
+          Time.zone.today, Time.zone.today)
   }
 
   scope :ordered_by_partner_and_date, ->(viewing_provider) {
@@ -60,6 +63,15 @@ class Partnership < ApplicationRecord
     ).order("partner.operating_name ASC", "lower(partnerships.duration) ASC")
   }
 
+  def self.duration_between(start_date, end_date)
+    return start_date...end_date unless start_date.is_a?(Date) && end_date.is_a?(Date) && start_date == end_date
+
+    # Postgres canonicalises dateranges to an exclusive upper bound, so a
+    # single day is stored as [date, date + 1). `single_day` records that the
+    # displayed end date is the start date.
+    start_date...(end_date + 1.day)
+  end
+
   def other_partner(partner)
     return accredited_provider if partner == provider
 
@@ -67,17 +79,22 @@ class Partnership < ApplicationRecord
   end
 
   def can_be_ended?(on: Time.zone.today)
-    # A partnership that starts today has no days before `on` to end it on: the
-    # duration would collapse to an empty range, which Postgres stores as
-    # `empty` and reads back as no dates at all. Such a record is deleted
-    # instead of ended.
-    duration&.begin.is_a?(Date) && duration.begin < on && !ended_on?(on:)
+    # A partnership that starts today can be ended on the same day, which
+    # `end!` records as a single-day range.
+    duration&.begin.is_a?(Date) && duration.begin <= on && !ended_on?(on:)
+  end
+
+  def revisable?(on: Time.zone.today)
+    # Only a partnership that started before today has history to end and
+    # replace; one starting today is edited in place.
+    can_be_ended?(on:) && duration.begin < on
   end
 
   def end!(on: Time.zone.today)
     return false unless can_be_ended?(on:)
 
-    assign_attributes(duration: duration.begin...on)
+    assign_attributes(duration: self.class.duration_between(duration.begin, on),
+                      single_day: duration.begin == on)
     save!(validate: false)
   end
 
@@ -89,14 +106,14 @@ class Partnership < ApplicationRecord
   # case nothing is changed and any reason the replacement could not be saved is
   # added to this record's errors.
   def revise_types!(types, academic_years:, end_date:, start_date: nil, on: Time.zone.today)
-    return unless can_be_ended?(on:)
+    return unless revisable?(on:)
     return unless replacement_end_date_valid?(end_date, on)
     return if start_date.present? && start_date >= on
 
     replacement = nil
 
     with_lock do
-      if can_be_ended?(on:)
+      if revisable?(on:)
         snapshot = slice(:duration, :updated_at)
         candidate = build_replacement(types, academic_years:, end_date:, on:)
         apply_start_date(start_date)
@@ -140,8 +157,15 @@ class Partnership < ApplicationRecord
     scheduled? ? "Scheduled" : "Active"
   end
 
+  def ends_on
+    return unless duration&.end.is_a?(Date)
+    return duration.begin if single_day?
+
+    duration.end
+  end
+
   def ended_on?(on: Time.zone.today)
-    duration&.end.is_a?(Date) && duration.end <= on
+    ends_on.is_a?(Date) && ends_on <= on
   end
 
   def status_tag
@@ -189,7 +213,7 @@ private
   def apply_start_date(start_date)
     return if start_date.blank? || start_date == duration.begin
 
-    assign_attributes(duration: start_date...duration.end)
+    assign_attributes(duration: self.class.duration_between(start_date, duration.end))
   end
 
   # A rollback only undoes the database writes, so the attributes the revision

@@ -314,6 +314,12 @@ RSpec.describe "Provider partnership add journey", type: :request do
 
       expect(response).to redirect_to(step_path("academic-years"))
     end
+
+    it "accepts an end date on the start date" do
+      submit_end_date(day: "1", month: "8", year: "2024")
+
+      expect(response).to redirect_to(step_path("academic-years"))
+    end
   end
 
   describe "POST the academic years step" do
@@ -359,6 +365,26 @@ RSpec.describe "Provider partnership add journey", type: :request do
       post step_path("check-your-answers")
 
       expect(Partnership.last.duration.end).to eq(Date.new(2026, 7, 31))
+    end
+
+    it "saves a same-day partnership as a closed range" do
+      today = Time.zone.today
+
+      choose_partner
+      submit_types
+      submit_start_date(today: true)
+      submit_end_date_question(has_end_date: true)
+      submit_end_date(day: today.day.to_s, month: today.month.to_s, year: today.year.to_s)
+      submit_academic_years
+      post step_path("check-your-answers")
+
+      expect(response).to redirect_to(provider_partnerships_path(accredited_provider))
+
+      partnership = Partnership.last
+      expect(partnership.duration).to eq(today...(today + 1.day))
+      expect(partnership).to be_single_day
+      expect(partnership.ends_on).to eq(today)
+      expect(Partnership.ended).to include(partnership)
     end
   end
 

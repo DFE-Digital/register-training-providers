@@ -438,6 +438,25 @@ RSpec.describe "Provider partnership edit journey", type: :request do
                              duration: Time.zone.today..)
       end
 
+      it "adds a same-day end date as a closed range" do
+        today = Time.zone.today
+
+        get root_path
+        submit_start_date(today: true)
+        submit_end_date_question(has_end_date: true)
+        submit_end_date(day: today.day.to_s, month: today.month.to_s, year: today.year.to_s)
+        submit_academic_years
+        patch step_path("check-your-answers")
+
+        expect(response).to redirect_to(provider_partnerships_path(provider))
+
+        partnership.reload
+        expect(partnership.duration).to eq(today...(today + 1.day))
+        expect(partnership).to be_single_day
+        expect(partnership.ends_on).to eq(today)
+        expect(Partnership.ended).to include(partnership)
+      end
+
       it "changes the types in place, because there is no history to end" do
         get root_path
         submit_start_date(today: true)
@@ -455,6 +474,32 @@ RSpec.describe "Provider partnership edit journey", type: :request do
         expect(partnership.partnership_types.kept.map(&:partnership_type))
           .to match_array([PartnershipTypeEnum::RECRUITMENT])
         expect(replacement_partnership).to be_nil
+      end
+    end
+
+    describe "a partnership that started and ended today" do
+      let!(:partnership) do
+        create(:partnership, accredited_provider: provider, provider: partner,
+                             duration: Time.zone.today..Time.zone.today)
+      end
+
+      it "keeps its single day when saved unchanged" do
+        today = Time.zone.today
+
+        get root_path
+        submit_start_date(today: true)
+        submit_end_date_question(has_end_date: true)
+        submit_end_date(day: today.day.to_s, month: today.month.to_s, year: today.year.to_s)
+        submit_academic_years
+        patch step_path("check-your-answers")
+
+        expect(response).to redirect_to(provider_partnerships_path(provider))
+
+        partnership.reload
+        expect(partnership.duration).to eq(today...(today + 1.day))
+        expect(partnership).to be_single_day
+        expect(partnership.ends_on).to eq(today)
+        expect(Partnership.ended).to include(partnership)
       end
     end
 

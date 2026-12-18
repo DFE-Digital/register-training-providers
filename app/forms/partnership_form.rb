@@ -37,7 +37,7 @@ class PartnershipForm
     # Create a struct to map duration to start_date/end_date for extract_date_components_from
     dates_object = Struct.new(:start_date, :end_date).new(
       partnership.duration.begin,
-      partnership.duration.end.is_a?(Date) ? partnership.duration.end : nil
+      partnership.ends_on
     )
 
     new(form.extract_date_components_from(dates_object).merge(
@@ -59,10 +59,11 @@ class PartnershipForm
   def to_partnership_attributes
     convert_date_components
     {
-      duration:,
-      provider:,
-      accredited_provider:,
-      academic_years:
+      duration: duration,
+      single_day: single_day?,
+      provider: provider,
+      accredited_provider: accredited_provider,
+      academic_years: academic_years
     }.compact
   end
 
@@ -79,7 +80,11 @@ class PartnershipForm
   end
 
   def duration
-    start_date...end_date
+    Partnership.duration_between(start_date, end_date)
+  end
+
+  def single_day?
+    start_date.is_a?(Date) && end_date.is_a?(Date) && start_date == end_date
   end
 
 private

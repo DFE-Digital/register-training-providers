@@ -84,9 +84,16 @@ module PartnershipHelper
 
     rows << partnership_types_row(partnership_types, change_paths[:types]) unless partnership_types.nil?
 
-    dates ||= partnership.duration
-    rows << partnership_start_row(dates, change_paths[:start_date])
-    rows << partnership_end_row(dates, change_paths[:end_date], enter_end_date:)
+    start_duration = dates || partnership.duration
+    end_date = if dates
+                 dates.end
+               elsif partnership.respond_to?(:ends_on)
+                 partnership.ends_on
+               else
+                 partnership.end_date
+               end
+    rows << partnership_start_row(start_duration, change_paths[:start_date])
+    rows << partnership_end_row(end_date, change_paths[:end_date], enter_end_date:)
 
     if show_status
       tag_details = partnership.status_tag
@@ -109,7 +116,7 @@ module PartnershipHelper
         { text: partnership.other_partner(provider).operating_name.to_s },
         { text: partnership_types_list(partnership_types_for(partnership)) },
         { text: partnership.duration.begin&.to_fs(:govuk).to_s },
-        { text: partnership_end_date_text(partnership.duration) }
+        { text: partnership_end_date_text(partnership.ends_on) }
       ]
     end
   end
@@ -140,17 +147,17 @@ module PartnershipHelper
     row
   end
 
-  def partnership_end_date_text(duration)
-    duration.end.is_a?(Date) ? duration.end.to_fs(:govuk) : "No end date"
+  def partnership_end_date_text(end_date)
+    end_date.is_a?(Date) ? end_date.to_fs(:govuk) : "No end date"
   end
 
-  def partnership_end_row(duration, change_path, enter_end_date: false)
-    has_end_date = duration.end.is_a?(Date)
+  def partnership_end_row(end_date, change_path, enter_end_date: false)
+    has_end_date = end_date.is_a?(Date)
 
     row = {
       key: { text: "Ends" },
       value: {
-        text: partnership_end_date_text(duration),
+        text: partnership_end_date_text(end_date),
         classes: has_end_date ? nil : "govuk-hint"
       }
     }

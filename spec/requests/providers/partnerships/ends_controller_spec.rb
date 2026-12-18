@@ -38,6 +38,15 @@ RSpec.describe "Ending a partnership", type: :request do
       expect(group.css("button").map { |button| button.text.squish }).to eq(["End partnership"])
       expect(group.css("a").map { |link| link.text.squish }).to eq(["Cancel"])
     end
+
+    it "offers the confirmation for a partnership that starts today" do
+      partnership.update!(duration: Time.zone.today..)
+
+      get provider_partnership_end_path(partnership, provider_id: provider.id)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("End partnership with #{partner.operating_name}?")
+    end
   end
 
   describe "PATCH the confirmation" do
@@ -53,15 +62,20 @@ RSpec.describe "Ending a partnership", type: :request do
       expect(Partnership.current_or_scheduled).not_to include(partnership)
     end
 
-    it "refuses a partnership that starts today, which is deleted instead" do
+    it "ends a partnership that starts today on the same day" do
       partnership.update!(duration: Time.zone.today..)
 
       patch provider_partnership_end_path(partnership, provider_id: provider.id)
 
       expect(response).to redirect_to(provider_partnerships_path(provider))
-      expect(flash[:alert]).to eq("The partnership could not be ended. " \
-                                  "Check it has started and has not already ended.")
-      expect(partnership.reload.duration.end).not_to be_a(Date)
+      expect(flash[:success]).to eq("Partnership with #{partner.operating_name} ended")
+
+      partnership.reload
+      expect(partnership.duration).to eq(Time.zone.today...(Time.zone.today + 1.day))
+      expect(partnership).to be_single_day
+      expect(partnership.ends_on).to eq(Time.zone.today)
+      expect(Partnership.ended).to include(partnership)
+      expect(Partnership.current_or_scheduled).not_to include(partnership)
     end
   end
 

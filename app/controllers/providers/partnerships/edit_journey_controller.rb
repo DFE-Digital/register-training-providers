@@ -57,7 +57,7 @@ module Providers
     private
 
       def removing_end_date?
-        partnership.duration.end.is_a?(Date) &&
+        partnership.ends_on.is_a?(Date) &&
           wizard.state_store.read.with_indifferent_access[:has_end_date].to_s == "false"
       end
 

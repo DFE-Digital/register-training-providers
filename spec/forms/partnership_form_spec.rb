@@ -101,5 +101,34 @@ RSpec.describe PartnershipForm, type: :model do
       expect(attributes[:academic_years]).to include(academic_year)
       expect(attributes[:duration]).to be_a(Range)
     end
+
+    it "uses an exclusive range for a later end date" do
+      form = described_class.new(valid_attributes.merge(
+                                   start_date_day: 1,
+                                   start_date_month: 9,
+                                   start_date_year: 2026,
+                                   end_date_day: 31,
+                                   end_date_month: 7,
+                                   end_date_year: 2027
+                                 ))
+
+      expect(form.to_partnership_attributes[:duration])
+        .to eq(Date.new(2026, 9, 1)...Date.new(2027, 7, 31))
+    end
+
+    it "uses a single-day range for an end date on the start date" do
+      form = described_class.new(valid_attributes.merge(
+                                   start_date_day: 1,
+                                   start_date_month: 9,
+                                   start_date_year: 2026,
+                                   end_date_day: 1,
+                                   end_date_month: 9,
+                                   end_date_year: 2026
+                                 ))
+      attributes = form.to_partnership_attributes
+
+      expect(attributes[:duration]).to eq(Date.new(2026, 9, 1)...Date.new(2026, 9, 2))
+      expect(attributes[:single_day]).to be(true)
+    end
   end
 end

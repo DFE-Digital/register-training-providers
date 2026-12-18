@@ -90,6 +90,34 @@ RSpec.describe "Viewing partnership cards", type: :feature do
     expect(partnership.reload).to be_kept
   end
 
+  scenario "ends a partnership that starts today and keeps the single day in history" do
+    today = Time.zone.today
+    partnership.update!(duration: today..)
+
+    visit provider_partnerships_path(provider)
+
+    within(".govuk-summary-card", text: partner.operating_name) do
+      expect(page).to have_link("End partnership")
+      click_link "End partnership"
+    end
+
+    expect(page).to have_content("End partnership with #{partner.operating_name}?")
+    click_button "End partnership"
+
+    expect(page).to have_content("Partnership with #{partner.operating_name} ended")
+    expect(page).not_to have_css(".govuk-summary-card", text: partner.operating_name)
+    expect(page).to have_content("View historic partnerships (1)")
+
+    click_link "View historic partnerships (1)"
+
+    expect(page).to have_content(partner.operating_name)
+    expect(page).to have_css("td", text: today.to_fs(:govuk), count: 2)
+
+    expect(partnership.reload.duration).to eq(today...(today + 1.day))
+    expect(partnership).to be_single_day
+    expect(partnership.ends_on).to eq(today)
+  end
+
   scenario "shows a scheduled partnership" do
     partnership.update!(duration: (Time.zone.today + 1.month)..)
 
