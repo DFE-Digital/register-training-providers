@@ -1,9 +1,37 @@
 require "active_support/core_ext/integer/time"
 
 Rails.application.configure do # Semantic logging for integration with Kibana
+  # Where the logs go. Rails Semantic Logger creates the appenders listed here in place of its default
+  # ones, so change this block to send them elsewhere. Each line takes the arguments of
+  # SemanticLogger.add_appender (see https://logger.reidmorrison.com/appenders.html), and its method
+  # says when the appender is created:
+  #   add:         always
+  #   add_server:  only when serving: `rails server` where Rails logs to stdout (in development unless
+  #                daemonized, or with --log-to-stdout), Sidekiq, a Delayed Job worker that prints to
+  #                stdout, or a server whose config.ru calls RailsSemanticLogger.add_server_appenders
+  #   add_console: only inside `rails console`
+  config.rails_semantic_logger.appenders do |appenders|
+    # log/<environment>.log, or config.paths["log"] when the application sets it
+    # appenders.add(file_name: RailsSemanticLogger.default_log_file_name(config), formatter: {color: {ap: {multiline: false}}})
+    # Standard output, where the environment's Rails logger wrote
+    appenders.add(io: $stdout, formatter: :default)
+    # appenders.add_server(io: $stdout, formatter: :color)
+    # appenders.add_console(io: $stderr, formatter: :color)
+
+    # Or replace the lines above with one of these:
+    #
+    # A. Containers (Docker, Kubernetes): JSON on stdout, one line per entry, and no log file.
+    #   appenders.add(io: $stdout, formatter: :json)
+    #
+    # B. Readable text on stdout, plus the logs and metrics over OTLP to an OpenTelemetry Collector
+    #    or agent, at OTEL_EXPORTER_OTLP_ENDPOINT, http://localhost:4318 by default.
+    #   appenders.add(io: $stdout, formatter: :default)
+    #   appenders.add(appender: :otlp)
+    #   appenders.add(metric: :otlp)
+  end
+
   config.log_level = :info                                # Or :warn, or :error
   config.log_format = :json                               # For parsing in Logit
-  config.rails_semantic_logger.add_file_appender = false  # Don't log to file
   config.active_record.logger = nil                       # Don't log SQL
 
   # Settings specified here will take precedence over those in config/application.rb.
@@ -38,9 +66,8 @@ Rails.application.configure do # Semantic logging for integration with Kibana
   # Skip http-to-https redirect for the default health check endpoint.
   # config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
 
-  # Log to STDOUT with the current request id as a default log tag.
+  # Tag every log entry with the current request id.
   config.log_tags = [:request_id]
-  config.logger   = ActiveSupport::TaggedLogging.logger($stdout)
 
   # Change to "debug" to log everything (including potentially personally-identifiable information!)
   config.log_level = ENV.fetch("RAILS_LOG_LEVEL", "info")
