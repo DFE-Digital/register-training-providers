@@ -6,6 +6,22 @@
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 
+  # Where the logs go. Rails Semantic Logger creates the appenders listed here in place of its default
+  # ones, so change this block to send them elsewhere. Each line takes the arguments of
+  # SemanticLogger.add_appender (see https://logger.reidmorrison.com/appenders.html), and its method
+  # says when the appender is created:
+  #   add:         always
+  #   add_server:  only when serving: `rails server` where Rails logs to stdout (in development unless
+  #                daemonized, or with --log-to-stdout), Sidekiq, a Delayed Job worker that prints to
+  #                stdout, or a server whose config.ru calls RailsSemanticLogger.add_server_appenders
+  #   add_console: only inside `rails console`
+  config.rails_semantic_logger.appenders do |appenders|
+    # log/<environment>.log, or config.paths["log"] when the application sets it
+    appenders.add(file_name: RailsSemanticLogger.default_log_file_name(config), formatter: {color: {ap: {multiline: false}}})
+    appenders.add_server(io: $stdout, formatter: :color)
+    appenders.add_console(io: $stderr, formatter: :color)
+  end
+
   # While tests run files are not watched, reloading is not necessary.
   config.enable_reloading = false
 
