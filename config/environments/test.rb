@@ -17,7 +17,8 @@ Rails.application.configure do
   #   add_console: only inside `rails console`
   config.rails_semantic_logger.appenders do |appenders|
     # log/<environment>.log, or config.paths["log"] when the application sets it
-    appenders.add(file_name: RailsSemanticLogger.default_log_file_name(config), formatter: {color: {ap: {multiline: false}}})
+    appenders.add(file_name: RailsSemanticLogger.default_log_file_name(config),
+                  formatter: { color: { ap: { multiline: false } } })
     appenders.add_server(io: $stdout, formatter: :color)
     appenders.add_console(io: $stderr, formatter: :color)
   end

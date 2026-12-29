@@ -12,7 +12,6 @@ Rails.application.configure do # Semantic logging for integration with Kibana
   #   add_console: only inside `rails console`
   config.rails_semantic_logger.appenders do |appenders|
     # log/<environment>.log, or config.paths["log"] when the application sets it
-    # appenders.add(file_name: RailsSemanticLogger.default_log_file_name(config), formatter: {color: {ap: {multiline: false}}})
     # Standard output, where the environment's Rails logger wrote
     appenders.add(io: $stdout, formatter: :default)
     # appenders.add_server(io: $stdout, formatter: :color)
