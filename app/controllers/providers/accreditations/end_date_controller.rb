@@ -19,6 +19,7 @@ module Providers
         @form = ::Accreditations::EndDateForm.new(
           accreditation_form_params.merge(start_date: accreditation_data&.[](:start_date))
         )
+        @form.provider_id = provider.id
         authorize provider, :manage_accreditations?
 
         if @form.valid?

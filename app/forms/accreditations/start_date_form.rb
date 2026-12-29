@@ -11,6 +11,8 @@ module Accreditations
 
     validates_govuk_date :start_date, required: true, human_name: "accreditation start date"
 
+    validate :does_not_overlap_with_other_accreditation, unless: -> { provider_id.blank? }
+
     def self.from_start_date(start_date)
       form = new
 
@@ -34,6 +36,15 @@ module Accreditations
       return Provider.new if provider_id.blank?
 
       Provider.find(provider_id)
+    end
+
+  private
+
+    def does_not_overlap_with_other_accreditation
+      accreditations = provider.accreditations.where("start_date <= ? AND (end_date IS NULL OR end_date >= ?)",
+                                                     start_date, start_date)
+
+      errors.add(:start_date, "Start date must not overlap with other accreditation") if accreditations.any?
     end
   end
 end

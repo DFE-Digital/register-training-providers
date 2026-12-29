@@ -38,10 +38,12 @@ module Accreditations
     end
 
     def back_path
-      provider_new_accreditation_start_date_path(provider_id: provider.id)
+      provider_new_accreditation_accreditation_path(provider_id: provider.id)
     end
 
     def success_path
+      return provider_new_accreditation_end_date_path(provider_id: provider.id) if provider.currently_accredited?
+
       provider_new_accreditation_end_date_required_path(provider_id: provider.id)
     end
 

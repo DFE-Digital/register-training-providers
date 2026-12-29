@@ -194,6 +194,10 @@ class Provider < ApplicationRecord
     inactive_periods.find { |ip| ip if ip["end_date"].nil? }
   end
 
+  def currently_accredited?
+    accreditations.current.any?
+  end
+
 private
 
   def archived_as_of?(date)

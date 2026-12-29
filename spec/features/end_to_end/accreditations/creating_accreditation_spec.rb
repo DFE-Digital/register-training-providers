@@ -110,8 +110,8 @@ RSpec.describe "Creating accreditation", type: :feature do
 
       click_link "Add accreditation"
 
-      start_year = Date.current.year
-      end_year = Date.current.year + 1
+      start_year = Date.current.year + 3
+      end_year = Date.current.year + 4
       fill_in "What is the accreditation number?", with: "5678"
       click_button "Continue"
 
@@ -121,9 +121,6 @@ RSpec.describe "Creating accreditation", type: :feature do
         fill_in "Year", with: start_year.to_s
       end
 
-      click_button "Continue"
-
-      choose "Yes"
       click_button "Continue"
 
       within_fieldset("When does the accreditation end?") do
@@ -145,7 +142,7 @@ RSpec.describe "Creating accreditation", type: :feature do
   end
 
   context "with invalid data" do
-    let(:provider) { create(:provider, :hei, :unaccredited) }
+    let(:provider) { create(:provider, :hei_without_accreditation) }
 
     scenario "missing accreditation number" do
       visit new_accreditation_path(provider_id: provider.id)
@@ -190,10 +187,60 @@ RSpec.describe "Creating accreditation", type: :feature do
 
       expect(page).to have_error_summary("Enter accredited provider number in the correct format, like 5678")
     end
+
+    context "with existing accreditation" do
+      let(:existing_accreditation) { create(:accreditation, start_date: 1.year.ago, end_date: 1.year.from_now, provider: provider) }
+
+      before { existing_accreditation }
+
+      scenario "start date overlaps with existing accreditation" do
+        visit new_accreditation_path(provider_id: provider.id)
+
+        fill_in "What is the accreditation number?", with: "1234"
+
+        click_button "Continue"
+
+        within_fieldset("When does the accreditation start?") do
+          fill_in "Day", with: Date.current.day
+          fill_in "Month", with: Date.current.month
+          fill_in "Year", with: Date.current.year
+        end
+
+        click_button "Continue"
+
+        expect(page).to have_error_summary("Start date must not overlap with other accreditation")
+      end
+
+      scenario "end date overlaps with existing accreditation" do
+        visit new_accreditation_path(provider_id: provider.id)
+
+        fill_in "What is the accreditation number?", with: "1234"
+
+        click_button "Continue"
+
+        within_fieldset("When does the accreditation start?") do
+          fill_in "Day", with: Date.current.day
+          fill_in "Month", with: Date.current.month
+          fill_in "Year", with: Date.current.year - 2
+        end
+
+        click_button "Continue"
+
+        within_fieldset("When does the accreditation end?") do
+          fill_in "Day", with: Date.current.day
+          fill_in "Month", with: Date.current.month
+          fill_in "Year", with: Date.current.year
+        end
+
+        click_button "Continue"
+
+        expect(page).to have_error_summary("End date must not overlap with other accreditation")
+      end
+    end
   end
 
   context "check answers flow" do
-    let(:provider) { create(:provider, :hei, :unaccredited) }
+    let(:provider) { create(:provider, :hei_without_accreditation) }
 
     scenario "can change values and resubmit" do
       visit new_accreditation_path(provider_id: provider.id)

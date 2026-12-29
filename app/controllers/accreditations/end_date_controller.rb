@@ -3,7 +3,7 @@ module Accreditations
     include FormObjectSavePattern
     include AccreditationJourneyController
 
-    helper_method :form_url
+    helper_method :form_url, :back_path
 
     def new
       accreditation_data = accreditation_session.load_accreditation
@@ -19,6 +19,7 @@ module Accreditations
       @form = Accreditations::EndDateForm.new(
         accreditation_form_params.merge(start_date: accreditation_data&.[](:start_date))
       )
+      @form.provider_id = provider.id
       authorize provider, :manage_accreditations?
 
       if @form.valid?
@@ -37,6 +38,8 @@ module Accreditations
     end
 
     def back_path
+      return provider_new_accreditation_start_date_path(provider_id: provider.id) if provider.currently_accredited?
+
       provider_new_accreditation_end_date_required_path(provider_id: provider.id)
     end
 
