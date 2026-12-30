@@ -43,6 +43,18 @@ class Accreditation < ApplicationRecord
   after_save :sync_provider_accreditation_status
   after_touch :sync_provider_accreditation_status
 
+  def can_be_ended?(on: Time.zone.today)
+    return false unless start_date < on
+
+    end_date.nil? || end_date > on
+  end
+
+  def end!(on: Time.zone.today)
+    return false unless can_be_ended?(on:)
+
+    update!(end_date: on)
+  end
+
 private
 
   def sync_provider_accreditation_status

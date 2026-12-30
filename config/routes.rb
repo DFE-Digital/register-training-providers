@@ -242,6 +242,9 @@ Rails.application.routes.draw do
     post "accreditations/end_date_required", to: "accreditations/end_date_required#create"
     get "accreditations/end_date", to: "accreditations/end_date#new", as: :new_accreditation_end_date
     post "accreditations/end_date", to: "accreditations/end_date#create"
+
+    get "accreditations/:id/end", to: "accreditations/ends#show", as: :accreditation_end
+    post "accreditations/:id/end", to: "accreditations/ends#update"
   end
 
   # === Accreditations ===

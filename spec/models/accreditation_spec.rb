@@ -42,6 +42,92 @@ RSpec.describe Accreditation, type: :model do
     end
   end
 
+  describe "#can_be_ended?" do
+    let(:provider) { create(:provider, :unaccredited) }
+    let(:current_accreditation) { create(:accreditation, :current, end_date: 1.day.from_now, provider: provider) }
+    let(:indefinite_accreditation) { create(:accreditation, :indefinite, provider:) }
+    let(:expired_accreditation) { create(:accreditation, :expired, provider:) }
+    let(:future_accreditation) { create(:accreditation, :future, start_date: 1.day.from_now, provider: provider) }
+    let(:future_indefinite_accreditation) { create(:accreditation, start_date: 1.day.from_now, end_date: nil, provider: provider) }
+
+    context "today" do
+      it "should be true for current accreditation" do
+        expect(current_accreditation.can_be_ended?).to be true
+      end
+
+      it "should be true for indefinite accreditation that has already started" do
+        expect(indefinite_accreditation.can_be_ended?).to be true
+      end
+
+      it "should be false for expired accreditation" do
+        expect(expired_accreditation.can_be_ended?).to be false
+      end
+
+      it "should be false for future accreditation" do
+        expect(future_accreditation.can_be_ended?).to be false
+      end
+
+      it "should be false for future indefinite accreditation" do
+        expect(future_indefinite_accreditation.can_be_ended?).to be false
+      end
+    end
+
+    context "after the current accreditation has expired and future accreditations have commenced" do
+      let(:on) { 2.days.from_now }
+
+      it "should be false for current accreditation" do
+        expect(current_accreditation.can_be_ended?(on:)).to be false
+      end
+
+      it "should be true for indefinite accreditation that has already started" do
+        expect(indefinite_accreditation.can_be_ended?(on:)).to be true
+      end
+
+      it "should be false for expired accreditation" do
+        expect(expired_accreditation.can_be_ended?(on:)).to be false
+      end
+
+      it "should be true for future accreditation" do
+        expect(future_accreditation.can_be_ended?(on:)).to be true
+      end
+
+      it "should be true for future indefinite accreditation" do
+        expect(future_indefinite_accreditation.can_be_ended?(on:)).to be true
+      end
+    end
+  end
+
+  describe "end!" do
+    let(:provider) { create(:provider, :unaccredited) }
+    let(:accreditation) { create(:accreditation, :current, end_date: 1.year.from_now, provider: provider) }
+
+    context "with no end date provided" do
+      it "should update the end date of the accreditation to match the current date" do
+        accreditation.end!
+
+        expect(accreditation.end_date).to eq(Time.zone.today.to_date)
+      end
+    end
+
+    context "with an end date provided" do
+      context "that is greater than the start date" do
+        it "should update the end date to the provided date" do
+          accreditation.end!(on: accreditation.start_date + 1.day)
+
+          expect(accreditation.end_date).to eq(accreditation.start_date + 1.day)
+        end
+      end
+
+      context "that is less than the start date" do
+        it "should not update the end date to the provided date" do
+          accreditation.end!(on: accreditation.start_date - 1.day)
+
+          expect(accreditation.end_date).to eq(1.year.from_now.to_date)
+        end
+      end
+    end
+  end
+
   describe "scopes" do
     let(:provider) { create(:provider, :unaccredited) }
     let!(:current_accreditation) { create(:accreditation, :current, provider:) }

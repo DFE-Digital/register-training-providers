@@ -71,6 +71,11 @@ module AccreditationHelper
           { text: "Change", href: edit_accreditation_path(accreditation, provider_id: provider.id) },
           { text: "Delete", href: accreditation_delete_path(accreditation, provider_id: provider.id) }
         ]
+
+        if accreditation.can_be_ended?
+          card[:actions] << { text: "End",
+                              href: provider_accreditation_end_path(accreditation, provider_id: provider.id) }
+        end
       end
 
       card
