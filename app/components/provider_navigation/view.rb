@@ -11,18 +11,15 @@ module ProviderNavigation
 
     def tabs
       [
-        { name: "Provider details", path: provider_path(provider, path_options) },
-        { name: "Accreditations", path: provider_accreditations_path(provider, path_options) },
-        { name: "Addresses", path: provider_addresses_path(provider, path_options) },
+        { name: "Details", path: provider_path(provider, path_options) },
         { name: "Contacts", path: provider_contacts_path(provider, path_options) },
-        { name: "Partnerships", path: provider_partnerships_path(provider, path_options) },
       ]
     end
 
     def navigation_items
       tabs.map do |tab|
-        classes = ["app-secondary-navigation__item"]
-        classes << "app-secondary-navigation__item--active" if tab[:name] == active_tab
+        classes = ["app-tertiary-navigation__item"]
+        classes << "app-tertiary-navigation__item--active" if tab[:name] == active_tab
 
         {
           name: tab[:name],

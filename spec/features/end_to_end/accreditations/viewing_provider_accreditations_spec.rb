@@ -52,6 +52,9 @@ RSpec.describe "Viewing provider accreditations", type: :feature do
       expect(page).to have_css(".app-secondary-navigation__item--active a", text: "Provider details")
       expect(page).to have_content("Provider details")
 
+      expect(page).to have_css(".app-tertiary-navigation__item--active a", text: "Details")
+      expect(page).to have_content("Details")
+
       click_link "Accreditations"
 
       expect(page).to have_css(".app-secondary-navigation__item--active a", text: "Accreditations")
