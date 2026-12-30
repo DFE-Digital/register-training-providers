@@ -1,0 +1,13 @@
+<nav class="app-tertiary-navigation" aria-label="Connections navigation">
+  <ul class="app-tertiary-navigation__list">
+    <li class="app-tertiary-navigation__item app-tertiary-navigation__header">Connections:</li>
+    <% navigation_items.each do |item| %>
+      <li class="<%= item[:classes] %>">
+        <%= link_to item[:name],
+                    item[:path],
+                    class: "app-tertiary-navigation__link",
+                    "aria-current" => item[:current_page] %>
+      </li>
+    <% end %>
+  </ul>
+</nav>

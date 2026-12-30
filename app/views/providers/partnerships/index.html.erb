@@ -7,7 +7,14 @@
 <%= content_for(:secondary_navigation) do %>
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-full">
-      <%= render ProviderNavigation::View.new(provider: @provider, active_tab: "Partnerships") %>
+      <%= render SecondaryNavigation::View.new(provider: @provider, active_tab: "Connections") %>
+    </div>
+  </div>
+<% end %>
+<%= content_for(:tertiary_navigation) do %>
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      <%= render ConnectionsNavigation::View.new(provider: @provider, active_tab: "Partnerships") %>
     </div>
   </div>
 <% end %>
