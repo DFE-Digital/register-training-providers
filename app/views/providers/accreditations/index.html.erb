@@ -16,4 +16,15 @@
   Accreditations<%= " (#{@accreditations.count})" if @accreditations.any? %>
 </h2>
 
+<% if policy(provider).manage_accreditations? %>
+  <div class="govuk-button-group">
+    <%= govuk_button_link_to("Add accreditation", new_accreditation_path(provider_id: provider.id)) %>
+    <%= govuk_link_to("Historic accreditations", provider_historic_accreditations_path(@provider)) %>
+  </div>
+<% else %>
+  <div class="govuk-button-group">
+    <%= govuk_link_to("Historic accreditations", provider_historic_accreditations_path(@provider)) %>
+  </div>
+<% end %>
+
 <%= render "accreditations/accreditations_list", accreditations: @accreditations, provider: @provider %>
