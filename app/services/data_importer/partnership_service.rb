@@ -29,15 +29,37 @@ module DataImporter
 
     attr_reader :row
 
+    # A type revision leaves two kept rows for the same pair: the row it ended
+    # and the replacement it started. `implicit_order_column` is `created_at`,
+    # so an unordered lookup finds the ended row and the import would rewrite
+    # history by moving those dates onto it; prefer the partnership that is
+    # current now.
     def find_or_initialize_partnership
-      Partnership.find_or_initialize_by(
-        accredited_provider:,
-        provider:
-      )
+      Partnership.kept
+                 .current_or_scheduled
+                 .find_by(accredited_provider:, provider:) ||
+        reimportable_historical_partnership ||
+        Partnership.new(accredited_provider:, provider:)
+    end
+
+    # An import that describes a live partnership must never reopen one that
+    # somebody ended: that erases the recorded ending and lets the ended row
+    # reserve its partnership types again. Only reuse an ended row when the
+    # imported period has ended too, so re-importing history stays idempotent.
+    def reimportable_historical_partnership
+      imported = duration_range
+      return if imported.begin.nil? || imported.end.nil? || imported.end > Time.zone.today
+
+      Partnership.kept
+                 .ended
+                 .where(accredited_provider:, provider:)
+                 .where("lower(duration) = ?", imported.begin)
+                 .first
     end
 
     def assign_duration(partnership)
       partnership.duration = duration_range
+      partnership.single_day = single_day?
     end
 
     def attach_academic_years(partnership)
@@ -80,10 +102,19 @@ module DataImporter
     end
 
     def duration_range
-      start_date = parse_date(value("partnership__start_date"))
-      end_date   = parse_date(value("partnership__end_date"))
-
       start_date..end_date
+    end
+
+    def single_day?
+      start_date.present? && end_date.present? && start_date == end_date
+    end
+
+    def start_date
+      @start_date ||= parse_date(value("partnership__start_date"))
+    end
+
+    def end_date
+      @end_date ||= parse_date(value("partnership__end_date"))
     end
 
     def academic_years

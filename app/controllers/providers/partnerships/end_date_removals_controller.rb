@@ -26,7 +26,7 @@ module Providers
       end
 
       def removing_end_date?
-        partnership.duration.end.is_a?(Date) && state_has_no_end_date?
+        partnership.ends_on.is_a?(Date) && state_has_no_end_date?
       end
 
       def state_has_no_end_date?

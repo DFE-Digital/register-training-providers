@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_09_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pgcrypto"
@@ -205,6 +205,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_09_120000) do
     t.daterange "duration"
     t.uuid "provider_id", null: false
     t.datetime "updated_at", null: false
+    t.boolean "single_day", default: false, null: false, comment: "Starts and ends on same date; duration is [date, date+1)"
     t.index ["accredited_provider_id"], name: "index_partnerships_on_accredited_provider_id"
     t.index ["provider_id"], name: "index_partnerships_on_provider_id"
   end

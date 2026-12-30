@@ -11,7 +11,7 @@ module Partnerships
       before_validation :convert_date_components
 
       validates_govuk_date :end_date, required: true, human_name: "date the partnership ended"
-      validate :end_date_must_be_after_start_date
+      validate :end_date_must_not_be_before_start_date
 
       def self.permitted_params
         %i[end_date] + const_get(:PARAM_CONVERSION).keys
@@ -33,13 +33,13 @@ module Partnerships
         wizard.state_store.read.with_indifferent_access[:start_date]
       end
 
-      def end_date_must_be_after_start_date
+      def end_date_must_not_be_before_start_date
         return if end_date.blank?
 
         return if start_date.blank?
-        return if end_date > start_date
+        return if end_date >= start_date
 
-        errors.add(:end_date, "End date must be after #{start_date.to_fs(:govuk)}")
+        errors.add(:end_date, "End date must be on or after #{start_date.to_fs(:govuk)}")
       end
     end
   end

@@ -24,7 +24,10 @@ RSpec.describe "Deleting partnership", type: :feature do
 
       expect(page).to have_content("Deleting a partnership is permanent – you cannot undo it.")
 
-      expect(page).to have_link("Cancel", href: provider_partnerships_path(provider))
+      within(".govuk-button-group") do
+        expect(page).to have_button("Delete partnership")
+        expect(page).to have_link("Cancel", href: provider_partnerships_path(provider))
+      end
 
       click_button "Delete partnership"
 
