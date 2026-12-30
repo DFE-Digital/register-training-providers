@@ -1,0 +1,17 @@
+<%= content_for(:breadcrumbs) do %>
+  <%= govuk_back_link(text: "Back", href: provider_partnerships_path(@provider)) %>
+<% end %>
+
+<% page_data(title: "Historic partnerships") %>
+
+<p class="govuk-body">Previous partnerships for this provider.</p>
+
+<% if @partnerships.any? %>
+  <%= govuk_table(
+        head: ["Partner", "Partnership type", "Starts", "Ends"],
+        rows: historic_partnership_rows(@partnerships, @provider),
+        first_cell_is_header: true
+      ) %>
+<% else %>
+  <p class="govuk-body">There are no historic partnerships for <%= @provider.operating_name %>.</p>
+<% end %>
