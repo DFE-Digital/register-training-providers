@@ -270,6 +270,7 @@ en:
         accreditation:
           add: "Accreditation added"
           update: "Accreditation updated"
+          ended: "Accreditation ended"
         accreditation_form:
           update: "Accreditation updated"
           add: "Accreditation added"
@@ -316,6 +317,9 @@ en:
           updated: "Provider type change request submitted successfully"
         status:
           updated: "Provider status change request submitted successfully"
+    alert:
+      accreditation:
+        end_failed: "The accreditation could not be ended. Check it has started and has not already ended."
   forms:
     providers:
       is_the_provider_accredited:
@@ -328,7 +332,7 @@ en:
       start_date:
         label: "Accreditation start date"
       end_date:
-        label: "Accreditation end date (optional)"
+        label: "Accreditation end date"
     api_client:
       name:
         label: "Client name"
