@@ -16,16 +16,19 @@ updates:
           - "minor"
           - "patch"
 
-  - package-ecosystem: "github-actions"
-    directory: "/"
+  - package-ecosystem: github-actions
+    directories:
+      - "/"
+      - "/.github/actions/**"
     schedule:
       interval: "weekly"
-    groups:
-      minor-and-patch:
-        applies-to: version-updates
-        update-types:
-          - "minor"
-          - "patch"
+      day: "monday"
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5
+    labels:
+      - "DevOps"
+      - "dependencies"
 
   - package-ecosystem: "npm"
     directory: "/"
